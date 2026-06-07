@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { differenceInSeconds } from "date-fns";
+import { useT } from "../hooks/useT";
 
 export function CountdownClock({ targetDate }: { targetDate: Date }) {
+  const t = useT();
   const [timeLeft, setTimeLeft] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
 
   useEffect(() => {
@@ -25,22 +27,17 @@ export function CountdownClock({ targetDate }: { targetDate: Date }) {
 
   return (
     <div className="flex gap-4 items-center">
-      <div className="flex flex-col items-center">
-        <span className="text-2xl font-bold">{timeLeft.d}</span>
-        <span className="text-xs text-muted-foreground uppercase">Days</span>
-      </div>
-      <div className="flex flex-col items-center">
-        <span className="text-2xl font-bold">{timeLeft.h}</span>
-        <span className="text-xs text-muted-foreground uppercase">Hours</span>
-      </div>
-      <div className="flex flex-col items-center">
-        <span className="text-2xl font-bold">{timeLeft.m}</span>
-        <span className="text-xs text-muted-foreground uppercase">Mins</span>
-      </div>
-      <div className="flex flex-col items-center">
-        <span className="text-2xl font-bold">{timeLeft.s}</span>
-        <span className="text-xs text-muted-foreground uppercase">Secs</span>
-      </div>
+      {[
+        { val: timeLeft.d, label: t("countdown.days") },
+        { val: timeLeft.h, label: t("countdown.hours") },
+        { val: timeLeft.m, label: t("countdown.mins") },
+        { val: timeLeft.s, label: t("countdown.secs") },
+      ].map(({ val, label }) => (
+        <div key={label} className="flex flex-col items-center">
+          <span className="text-2xl font-bold">{val}</span>
+          <span className="text-xs text-muted-foreground uppercase">{label}</span>
+        </div>
+      ))}
     </div>
   );
 }
