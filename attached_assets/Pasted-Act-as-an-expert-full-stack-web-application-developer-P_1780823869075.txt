@@ -1,0 +1,39 @@
+Act as an expert full-stack web application developer. Please build a comprehensive, multi-functional financial web utility application based on this exact specification. The design must be clean, modern, mobile-friendly, and include dedicated placeholder slots for Google AdSense banners (header, sidebar, and footer).
+
+Please build the application with the following tabs and advanced features:
+
+1. TAB: UTILITY DASHBOARD (Global Settings)
+- Dropdown selectors for Language (English/Hindi/Telugu) and Currency (INR ₹, USD $, etc.).
+- Global ad placeholder container at the bottom labeled "Advertisement Space".
+
+2. TAB: SALARY & INCOME CYCLE
+- Inputs: Job start date, fixed monthly salary payout day, and options to add multiple income sources (Salary, Freelance, Business, Rental).
+- Output cards showing total monthly income and a dynamic live countdown clock showing exactly how many days, hours, and minutes are remaining until the next payday.
+
+3. TAB: DAILY EXPENSE DIARY & INCOME TRACKER
+- A dynamic ledger where users can log daily transactions.
+- Input fields: Transaction Type (Income or Expense), Amount, Primary Category (Food, Rent, Travel, Education, Health, Business, Custom), and Sub-Category (e.g., if Food -> Dining Out, Groceries).
+- Storage: Automatically save these logs to the browser's LocalStorage so data persists when the page refreshes.
+- Feature: Display a table showing the daily history. Provide a prominent "Download Monthly Sheet" button that exports all logged data directly into a clean CSV/Excel file format.
+
+4. TAB: AI GOAL ADVISOR & SAVINGS INSIGHTS
+- An automated financial consultant engine that reads the data from the Expense Diary.
+- Feature: Calculate total monthly savings (Total Income minus Total Expenses).
+- Rule Engine: If expenses exceed 70% of income, display a custom alert warning pointing out which specific Sub-Category has the highest spending and suggest where to cut back.
+- Investment Suggestions: Provide an automated recommendation widget based on remaining savings (e.g., if savings are high, suggest Mutual Funds, Fixed Deposits, or Gold investment ideas).
+
+5. TAB: MICRO-FINANCE & LOAN INTEREST CALCULATOR (For Moneylenders/Financiers)
+- A professional ledger tailored for tracking loans given out for interest.
+- Form inputs: Borrower Name, Loan Issue Date, Principal Amount, Interest Rate (%), and Interest Frequency type (Daily, Weekly, Monthly, Yearly).
+- Calculations: Dynamically calculate and display the Active Duration (Days/Months/Years passed since issue date), the Accumulated Interest Amount gained so far, and the Total Due Amount (Principal + Interest).
+- Table grid: Show a list of all active borrowers with their cumulative totals.
+
+6. TAB: ALL-IN-ONE WORLD CALCULATOR
+- A searchable library containing quick conversion cards for other major calculations:
+  - Health: BMI Calculator & Daily Calorie intake calculator.
+  - Education: Student Grade Percentage & GPA Calculator.
+  - Business: GST/Tax Calculator, Profit Margin Calculator, and Compound Interest Calculator.
+
+TECHNICAL REQUIREMENTS:
+- Ensure 100% of the functional logic (calculations, array state management, CSV exporting, and local storage saving) works natively inside the browser without needing a paid external backend database.
+- Use a clean UI framework with a soft, executive-looking color palette (slate blue, white, off-white, and dark gray text) matching the user's initial dashboard design structure.

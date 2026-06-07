@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Financial Utility App"
+version = "1.0.0"
+id = "artifacts/finance-utility"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21016
+
+[services.development]
+run = "pnpm --filter @workspace/finance-utility run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/finance-utility", "run", "build" ]
+publicDir = "artifacts/finance-utility/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21016"
+BASE_PATH = "/"
