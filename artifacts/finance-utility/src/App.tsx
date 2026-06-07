@@ -48,10 +48,10 @@ function App() {
         <header className="gradient-primary shadow-lg">
           <div className="container mx-auto px-4 py-4 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shadow-inner">
-              <span className="text-white font-black text-base leading-none">F</span>
+              <span className="text-white font-black text-base leading-none">O</span>
             </div>
             <div>
-              <h1 className="text-xl font-serif font-bold text-white tracking-tight leading-none">FinUtility</h1>
+              <h1 className="text-xl font-serif font-bold text-white tracking-tight leading-none">Omni Calci</h1>
               <p className="text-white/60 text-xs font-medium mt-0.5">Your All-in-One Financial Hub</p>
             </div>
           </div>

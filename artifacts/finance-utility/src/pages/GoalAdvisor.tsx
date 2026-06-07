@@ -143,7 +143,7 @@ export function GoalAdvisor() {
                 <HealthIcon className="w-4 h-4 text-white" />
               </div>
               <div>
-                <p className={`font-bold text-sm ${hc.text}`}>FinHealth Analysis</p>
+                <p className={`font-bold text-sm ${hc.text}`}>Omni Calci Analysis</p>
                 <p className={`text-sm mt-0.5 leading-relaxed ${hc.text} opacity-80`}>{healthMessage}</p>
               </div>
             </div>
