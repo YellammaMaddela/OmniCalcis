@@ -9,203 +9,196 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { differenceInDays, differenceInMonths, differenceInYears } from "date-fns";
-import { Plus, Trash2, Users, Banknote, Percent } from "lucide-react";
+import { Plus, Trash2, Users, Banknote, Percent, TrendingUp } from "lucide-react";
 
 export function LoanCalculator() {
-  const { currency } = useAppContext();
-  const symbol = currency.split(" ")[1];
-  
+  const { currencySymbol } = useAppContext();
   const [loans, setLoans] = useLocalStorage("finapp_loans", []);
-  
+
   const [form, setForm] = useState({
     borrowerName: "",
     issueDate: new Date().toISOString().split('T')[0],
     principal: "",
     rate: "",
     frequency: "Monthly",
-    notes: ""
+    notes: "",
   });
 
   const [currentDate, setCurrentDate] = useState(new Date());
 
-  // Update calculations every day (or just on mount, but let's do a simple interval to be safe if left open)
   useEffect(() => {
-    const timer = setInterval(() => setCurrentDate(new Date()), 60000); // update every minute to avoid heavy rerenders
+    const timer = setInterval(() => setCurrentDate(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
 
   const handleAdd = () => {
     if (!form.borrowerName || !form.principal || !form.rate) return;
-    
-    const newLoan = {
-      id: Date.now(),
-      ...form,
-      principal: Number(form.principal),
-      rate: Number(form.rate)
-    };
-    
-    setLoans([newLoan, ...loans]);
+    setLoans([{ id: Date.now(), ...form, principal: Number(form.principal), rate: Number(form.rate) }, ...loans]);
     setForm({ ...form, borrowerName: "", principal: "", rate: "", notes: "" });
   };
 
-  const removeLoan = (id: number) => {
-    setLoans(loans.filter((l: any) => l.id !== id));
-  };
+  const removeLoan = (id: number) => setLoans(loans.filter((l: any) => l.id !== id));
 
-  // Calculate live data
   const enrichedLoans = loans.map((loan: any) => {
     const issueDate = new Date(loan.issueDate);
     const daysElapsed = Math.max(0, differenceInDays(currentDate, issueDate));
-    
     const y = differenceInYears(currentDate, issueDate);
     const m = differenceInMonths(currentDate, issueDate) % 12;
-    const d = daysElapsed % 30; // approx
-    
-    const durationStr = `${y > 0 ? y + 'y ' : ''}${m > 0 ? m + 'm ' : ''}${d}d`;
-    
+    const d = daysElapsed % 30;
+    const durationStr = `${y > 0 ? y + "y " : ""}${m > 0 ? m + "m " : ""}${d}d`;
     const interest = calculateSimpleInterest(loan.principal, loan.rate, daysElapsed, loan.frequency);
-    const totalDue = loan.principal + interest;
-
-    return { ...loan, daysElapsed, durationStr, interest, totalDue };
+    return { ...loan, daysElapsed, durationStr, interest, totalDue: loan.principal + interest };
   });
 
-  const totalPrincipal = enrichedLoans.reduce((acc: number, l: any) => acc + l.principal, 0);
-  const totalInterest = enrichedLoans.reduce((acc: number, l: any) => acc + l.interest, 0);
-  const grandTotal = totalPrincipal + totalInterest;
+  const totalPrincipal = enrichedLoans.reduce((a: number, l: any) => a + l.principal, 0);
+  const totalInterest  = enrichedLoans.reduce((a: number, l: any) => a + l.interest, 0);
+  const grandTotal     = totalPrincipal + totalInterest;
+
+  const FREQ_COLORS: Record<string, string> = {
+    Daily:   "bg-rose-100 text-rose-700",
+    Weekly:  "bg-amber-100 text-amber-700",
+    Monthly: "bg-blue-100 text-blue-700",
+    Yearly:  "bg-violet-100 text-violet-700",
+  };
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div>
-        <h2 className="text-3xl font-serif font-semibold tracking-tight text-foreground">Micro-Finance Ledger</h2>
-        <p className="text-muted-foreground mt-1">Manage active loans, calculate interest, and track dues professionally.</p>
+        <h2 className="text-3xl font-serif font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+          Micro-Finance Ledger
+        </h2>
+        <p className="text-muted-foreground mt-1 text-sm">Manage active loans, calculate interest, and track dues professionally.</p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-4 mb-6">
-        <Card className="bg-slate-50 dark:bg-slate-900/50 shadow-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
-              <Banknote className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Total Principal Lent</p>
-              <p className="text-2xl font-bold font-serif">{symbol} {totalPrincipal.toLocaleString(undefined, {maximumFractionDigits: 0})}</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-slate-50 dark:bg-slate-900/50 shadow-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-400">
-              <Percent className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Earned Interest</p>
-              <p className="text-2xl font-bold font-serif text-green-600 dark:text-green-400">{symbol} {totalInterest.toLocaleString(undefined, {maximumFractionDigits: 0})}</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-primary text-primary-foreground shadow-md">
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-white/20 flex items-center justify-center">
-              <Users className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-primary-foreground/80">Total Outstanding</p>
-              <p className="text-2xl font-bold font-serif">{symbol} {grandTotal.toLocaleString(undefined, {maximumFractionDigits: 0})}</p>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Summary Cards */}
+      <div className="grid md:grid-cols-3 gap-4">
+        <div className="rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 p-5 text-white shadow-md hover-elevate">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"><Banknote className="w-5 h-5" /></div>
+            <p className="text-sm font-semibold text-white/80">Total Principal Lent</p>
+          </div>
+          <p className="text-3xl font-bold font-serif">{currencySymbol} {totalPrincipal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
+        </div>
+        <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white shadow-md hover-elevate">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"><Percent className="w-5 h-5" /></div>
+            <p className="text-sm font-semibold text-white/80">Earned Interest</p>
+          </div>
+          <p className="text-3xl font-bold font-serif">{currencySymbol} {totalInterest.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
+        </div>
+        <div className="rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 p-5 text-white shadow-md hover-elevate">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center"><TrendingUp className="w-5 h-5" /></div>
+            <p className="text-sm font-semibold text-white/80">Total Outstanding</p>
+          </div>
+          <p className="text-3xl font-bold font-serif">{currencySymbol} {grandTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
+        </div>
       </div>
 
-      <Card className="shadow-sm border-border/50">
-        <CardHeader className="bg-slate-50/50 dark:bg-slate-900/50 border-b pb-4">
-          <CardTitle className="text-lg">Issue New Loan</CardTitle>
+      {/* New Loan Form */}
+      <Card className="border-blue-100 shadow-sm overflow-hidden">
+        <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-100 pb-4">
+          <CardTitle className="text-lg flex items-center gap-2 text-blue-800">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-sm">
+              <Plus className="w-4 h-4 text-white" />
+            </div>
+            Issue New Loan
+          </CardTitle>
         </CardHeader>
-        <CardContent className="pt-6">
+        <CardContent className="pt-5">
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 items-end">
-            <div className="space-y-2 lg:col-span-2">
-              <Label>Borrower Name</Label>
-              <Input value={form.borrowerName} onChange={(e) => setForm({...form, borrowerName: e.target.value})} placeholder="Full name" />
+            <div className="space-y-1.5 lg:col-span-2">
+              <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Borrower Name</Label>
+              <Input value={form.borrowerName} onChange={(e) => setForm({ ...form, borrowerName: e.target.value })} placeholder="Full name" className="bg-white" data-testid="input-borrower-name" />
             </div>
-            <div className="space-y-2">
-              <Label>Issue Date</Label>
-              <Input type="date" value={form.issueDate} onChange={(e) => setForm({...form, issueDate: e.target.value})} />
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Issue Date</Label>
+              <Input type="date" value={form.issueDate} onChange={(e) => setForm({ ...form, issueDate: e.target.value })} className="bg-white" data-testid="input-issue-date" />
             </div>
-            <div className="space-y-2">
-              <Label>Principal ({symbol})</Label>
-              <Input type="number" value={form.principal} onChange={(e) => setForm({...form, principal: e.target.value})} placeholder="Amount" />
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Principal ({currencySymbol})</Label>
+              <Input type="number" value={form.principal} onChange={(e) => setForm({ ...form, principal: e.target.value })} placeholder="Amount" className="bg-white" data-testid="input-principal" />
             </div>
-            <div className="space-y-2">
-              <Label>Rate %</Label>
-              <Input type="number" step="0.1" value={form.rate} onChange={(e) => setForm({...form, rate: e.target.value})} placeholder="Rate" />
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Rate %</Label>
+              <Input type="number" step="0.1" value={form.rate} onChange={(e) => setForm({ ...form, rate: e.target.value })} placeholder="Rate" className="bg-white" data-testid="input-rate" />
             </div>
-            <div className="space-y-2">
-              <Label>Frequency</Label>
-              <Select value={form.frequency} onValueChange={(v) => setForm({...form, frequency: v})}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Frequency</Label>
+              <Select value={form.frequency} onValueChange={(v) => setForm({ ...form, frequency: v })}>
+                <SelectTrigger className="bg-white" data-testid="select-frequency"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Daily">Daily</SelectItem>
-                  <SelectItem value="Weekly">Weekly</SelectItem>
-                  <SelectItem value="Monthly">Monthly</SelectItem>
-                  <SelectItem value="Yearly">Yearly</SelectItem>
+                  {["Daily", "Weekly", "Monthly", "Yearly"].map((f) => (
+                    <SelectItem key={f} value={f}>
+                      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${FREQ_COLORS[f]}`}>{f}</span>
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="lg:col-span-6 flex justify-end mt-2">
-              <Button onClick={handleAdd} className="w-full md:w-auto">
-                <Plus className="w-4 h-4 mr-2" /> Add Record
+            <div className="lg:col-span-6">
+              <Button onClick={handleAdd} className="w-full md:w-auto bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white shadow-sm" data-testid="btn-add-loan">
+                <Plus className="w-4 h-4 mr-2" /> Add Loan Record
               </Button>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="shadow-sm border-border/50 overflow-hidden">
+      {/* Loans Table */}
+      <Card className="shadow-sm border-blue-100 overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
+            <TableHeader className="bg-gradient-to-r from-blue-50 to-indigo-50">
               <TableRow>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Borrower Details</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-right">Principal</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-center">Terms</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-center">Duration</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-right text-amber-600 dark:text-amber-500">+ Interest</TableHead>
-                <TableHead className="font-semibold text-slate-700 dark:text-slate-300 text-right">Total Due</TableHead>
-                <TableHead className="w-[50px]"></TableHead>
+                <TableHead className="font-bold text-blue-800">Borrower</TableHead>
+                <TableHead className="font-bold text-blue-800 text-right">Principal</TableHead>
+                <TableHead className="font-bold text-blue-800 text-center">Terms</TableHead>
+                <TableHead className="font-bold text-blue-800 text-center">Duration</TableHead>
+                <TableHead className="font-bold text-emerald-700 text-right">+ Interest</TableHead>
+                <TableHead className="font-bold text-amber-700 text-right">Total Due</TableHead>
+                <TableHead className="w-[50px]" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {enrichedLoans.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
-                    No active loans found.
+                  <TableCell colSpan={7} className="text-center py-14 text-muted-foreground">
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center">
+                        <Users className="w-6 h-6 text-blue-300" />
+                      </div>
+                      <p className="text-sm font-medium">No active loans</p>
+                      <p className="text-xs">Issue a new loan using the form above.</p>
+                    </div>
                   </TableCell>
                 </TableRow>
               ) : (
                 enrichedLoans.map((loan: any) => (
-                  <TableRow key={loan.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/50">
+                  <TableRow key={loan.id} className="hover:bg-blue-50/30 transition-colors" data-testid={`row-loan-${loan.id}`}>
                     <TableCell>
-                      <p className="font-medium">{loan.borrowerName}</p>
+                      <p className="font-bold text-slate-800">{loan.borrowerName}</p>
                       <p className="text-xs text-muted-foreground">{loan.issueDate}</p>
                     </TableCell>
-                    <TableCell className="text-right font-medium">{symbol} {loan.principal.toLocaleString()}</TableCell>
+                    <TableCell className="text-right font-semibold">{currencySymbol} {loan.principal.toLocaleString()}</TableCell>
                     <TableCell className="text-center">
-                      <div className="inline-flex flex-col items-center bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md text-xs">
-                        <span className="font-semibold">{loan.rate}%</span>
-                        <span className="text-muted-foreground">{loan.frequency}</span>
-                      </div>
+                      <span className={`inline-flex flex-col items-center px-2 py-1 rounded-lg text-xs font-bold ${FREQ_COLORS[loan.frequency]}`}>
+                        <span>{loan.rate}%</span>
+                        <span className="font-medium opacity-80">{loan.frequency}</span>
+                      </span>
                     </TableCell>
                     <TableCell className="text-center">
-                      <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{loan.durationStr}</span>
+                      <span className="text-sm font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-lg">{loan.durationStr}</span>
                     </TableCell>
-                    <TableCell className="text-right text-amber-600 dark:text-amber-500 font-medium">
-                      {symbol} {loan.interest.toLocaleString(undefined, {maximumFractionDigits: 1})}
+                    <TableCell className="text-right font-bold text-emerald-600">
+                      {currencySymbol} {loan.interest.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                     </TableCell>
-                    <TableCell className="text-right font-bold text-primary">
-                      {symbol} {loan.totalDue.toLocaleString(undefined, {maximumFractionDigits: 0})}
+                    <TableCell className="text-right font-bold text-amber-700">
+                      {currencySymbol} {loan.totalDue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                     </TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon" onClick={() => removeLoan(loan.id)} className="h-8 w-8 text-muted-foreground hover:text-destructive">
-                        <Trash2 className="w-4 h-4" />
+                      <Button variant="ghost" size="icon" onClick={() => removeLoan(loan.id)} className="h-8 w-8 text-muted-foreground hover:text-rose-500 hover:bg-rose-50" data-testid={`btn-delete-loan-${loan.id}`}>
+                        <Trash2 className="w-3.5 h-3.5" />
                       </Button>
                     </TableCell>
                   </TableRow>
