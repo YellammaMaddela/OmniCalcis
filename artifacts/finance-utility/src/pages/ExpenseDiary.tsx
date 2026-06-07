@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useAppContext } from "../context/AppContext";
 import { useLocalStorage } from "../lib/storage";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Download, Plus, Trash2, ArrowUpRight, ArrowDownRight, BookOpen } from "lucide-react";
+import { Download, Plus, Trash2, ArrowUpRight, ArrowDownRight, BookOpen, Calendar, FileSpreadsheet } from "lucide-react";
 
 const CATEGORIES: Record<string, string[]> = {
   Food:          ["Dining Out", "Groceries", "Snacks"],
@@ -32,12 +32,33 @@ const CAT_COLORS: Record<string, string> = {
   Custom:        "bg-slate-100 text-slate-700",
 };
 
+const MONTH_NAMES = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December",
+];
+
+function downloadCSV(data: string, filename: string) {
+  const blob = new Blob([data], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export function ExpenseDiary() {
-  const { currencySymbol } = useAppContext();
+  const { currencySymbol, currencyCode } = useAppContext();
   const [transactions, setTransactions] = useLocalStorage("finapp_transactions", []);
 
+  const now = new Date();
+  const [selectedMonth, setSelectedMonth] = useState(now.getMonth());
+  const [selectedYear,  setSelectedYear]  = useState(now.getFullYear());
+
   const [form, setForm] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: now.toISOString().split("T")[0],
     type: "Expense",
     amount: "",
     primaryCategory: "Food",
@@ -51,39 +72,63 @@ export function ExpenseDiary() {
     setForm({ ...form, amount: "", notes: "" });
   };
 
-  const removeTx = (id: number) => setTransactions(transactions.filter((t: any) => t.id !== id));
+  const removeTx = (id: number) =>
+    setTransactions(transactions.filter((t: any) => t.id !== id));
 
-  const handleExport = () => {
-    const headers = ["Date", "Type", "Category", "Sub-Category", "Amount", "Notes"];
-    const csvContent = [
-      headers.join(","),
-      ...transactions.map((t: any) =>
-        [t.date, t.type, t.primaryCategory, t.subCategory, t.amount, `"${t.notes || ""}"`].join(",")
-      ),
-    ].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `transactions_${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  };
+  /* ── Month-filtered data ─────────────────────────────────────── */
+  const monthlyTx = useMemo(
+    () =>
+      transactions.filter((t: any) => {
+        const d = new Date(t.date);
+        return d.getMonth() === selectedMonth && d.getFullYear() === selectedYear;
+      }),
+    [transactions, selectedMonth, selectedYear]
+  );
 
-  const cm = new Date().getMonth(), cy = new Date().getFullYear();
-  let monthlyIncome = 0, monthlyExpense = 0;
-  transactions.forEach((t: any) => {
-    const d = new Date(t.date);
-    if (d.getMonth() === cm && d.getFullYear() === cy) {
-      if (t.type === "Income") monthlyIncome += t.amount;
-      else monthlyExpense += t.amount;
-    }
+  let monthIncome = 0, monthExpense = 0;
+  monthlyTx.forEach((t: any) => {
+    if (t.type === "Income") monthIncome += t.amount;
+    else monthExpense += t.amount;
   });
-  const netBalance = monthlyIncome - monthlyExpense;
+  const netBalance = monthIncome - monthExpense;
+
+  /* ── Available years from data ───────────────────────────────── */
+  const years = useMemo(() => {
+    const yrs = new Set<number>([now.getFullYear()]);
+    transactions.forEach((t: any) => yrs.add(new Date(t.date).getFullYear()));
+    return Array.from(yrs).sort((a, b) => b - a);
+  }, [transactions]);
+
+  /* ── Monthly CSV download ────────────────────────────────────── */
+  const handleMonthlyDownload = () => {
+    const label = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
+    const headers = ["Date","Type","Category","Sub-Category","Amount","Notes"];
+
+    const rows = monthlyTx.map((t: any) =>
+      [t.date, t.type, t.primaryCategory, t.subCategory, t.amount, `"${t.notes || ""}"`].join(",")
+    );
+
+    const summary = [
+      "",
+      "SUMMARY",
+      `Month,${label}`,
+      `Total Income,${currencyCode} ${monthIncome.toLocaleString()}`,
+      `Total Expenses,${currencyCode} ${monthExpense.toLocaleString()}`,
+      `Net Balance,${currencyCode} ${netBalance.toLocaleString()}`,
+      `Total Transactions,${monthlyTx.length}`,
+      "",
+      "Generated by Omni Calci",
+      `Downloaded on,${new Date().toLocaleDateString()}`,
+    ];
+
+    const csv = [headers.join(","), ...rows, ...summary].join("\n");
+    downloadCSV(csv, `OmniCalci_${MONTH_NAMES[selectedMonth]}_${selectedYear}.csv`);
+  };
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
+
+      {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h2 className="text-3xl font-serif font-bold bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent">
@@ -91,20 +136,57 @@ export function ExpenseDiary() {
           </h2>
           <p className="text-muted-foreground mt-1 text-sm">Log daily transactions and track your cash flow.</p>
         </div>
-        <Button onClick={handleExport} variant="outline" className="flex items-center gap-2 border-rose-200 text-rose-700 hover:bg-rose-50" data-testid="btn-export-csv">
-          <Download className="w-4 h-4" /> Download Sheet
-        </Button>
+
+        {/* Month picker + download */}
+        <div className="flex items-center gap-2 bg-white border border-rose-100 rounded-2xl shadow-sm p-2">
+          <div className="flex items-center gap-1.5 px-2">
+            <Calendar className="w-4 h-4 text-rose-400 shrink-0" />
+            <Select value={String(selectedMonth)} onValueChange={(v) => setSelectedMonth(Number(v))}>
+              <SelectTrigger className="w-[110px] border-none shadow-none focus:ring-0 text-sm font-semibold" data-testid="select-month">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MONTH_NAMES.map((m, i) => (
+                  <SelectItem key={i} value={String(i)}>{m}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={String(selectedYear)} onValueChange={(v) => setSelectedYear(Number(v))}>
+              <SelectTrigger className="w-[80px] border-none shadow-none focus:ring-0 text-sm font-semibold" data-testid="select-year">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {years.map((y) => (
+                  <SelectItem key={y} value={String(y)}>{y}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button
+            onClick={handleMonthlyDownload}
+            disabled={monthlyTx.length === 0}
+            className="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-sm gap-2 rounded-xl shadow-sm"
+            data-testid="btn-download-monthly"
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            Download {MONTH_NAMES[selectedMonth].slice(0, 3)}
+          </Button>
+        </div>
       </div>
 
       {/* Summary Strip */}
       <div className="grid grid-cols-3 gap-4">
         <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-white shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/70 mb-1">Income (Month)</p>
-          <p className="text-xl font-bold flex items-center gap-1"><ArrowUpRight className="w-4 h-4" /> {currencySymbol} {monthlyIncome.toLocaleString()}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-white/70 mb-1">Income</p>
+          <p className="text-xl font-bold flex items-center gap-1">
+            <ArrowUpRight className="w-4 h-4" /> {currencySymbol} {monthIncome.toLocaleString()}
+          </p>
         </div>
         <div className="rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 p-4 text-white shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/70 mb-1">Expenses (Month)</p>
-          <p className="text-xl font-bold flex items-center gap-1"><ArrowDownRight className="w-4 h-4" /> {currencySymbol} {monthlyExpense.toLocaleString()}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-white/70 mb-1">Expenses</p>
+          <p className="text-xl font-bold flex items-center gap-1">
+            <ArrowDownRight className="w-4 h-4" /> {currencySymbol} {monthExpense.toLocaleString()}
+          </p>
         </div>
         <div className={`rounded-2xl p-4 text-white shadow-sm bg-gradient-to-br ${netBalance >= 0 ? "from-violet-500 to-purple-600" : "from-red-500 to-rose-600"}`}>
           <p className="text-xs font-semibold uppercase tracking-wider text-white/70 mb-1">Net Balance</p>
@@ -113,7 +195,7 @@ export function ExpenseDiary() {
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
-        {/* Form */}
+        {/* Add Transaction Form */}
         <Card className="md:col-span-1 border-rose-100 shadow-sm overflow-hidden h-fit">
           <CardHeader className="bg-gradient-to-r from-rose-50 to-pink-50 border-b border-rose-100 pb-4">
             <CardTitle className="text-lg flex items-center gap-2 text-rose-800">
@@ -203,8 +285,28 @@ export function ExpenseDiary() {
         {/* Transactions Table */}
         <div className="md:col-span-2">
           <Card className="shadow-sm border-slate-100 overflow-hidden">
+            <div className="bg-gradient-to-r from-rose-50 to-pink-50 border-b border-rose-100 px-4 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-rose-500" />
+                <span className="text-sm font-bold text-rose-800">
+                  {MONTH_NAMES[selectedMonth]} {selectedYear}
+                </span>
+                <Badge className="bg-rose-100 text-rose-700 border-0 text-xs ml-1">
+                  {monthlyTx.length} entries
+                </Badge>
+              </div>
+              {monthlyTx.length > 0 && (
+                <button
+                  onClick={handleMonthlyDownload}
+                  className="flex items-center gap-1 text-xs text-rose-600 hover:text-rose-800 font-semibold"
+                  data-testid="btn-download-table"
+                >
+                  <Download className="w-3.5 h-3.5" /> Export
+                </button>
+              )}
+            </div>
             <Table>
-              <TableHeader className="bg-gradient-to-r from-slate-50 to-pink-50">
+              <TableHeader className="bg-white/80">
                 <TableRow>
                   <TableHead className="font-bold text-slate-700">Date</TableHead>
                   <TableHead className="font-bold text-slate-700">Category</TableHead>
@@ -214,20 +316,20 @@ export function ExpenseDiary() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {transactions.length === 0 ? (
+                {monthlyTx.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center py-14 text-muted-foreground">
                       <div className="flex flex-col items-center gap-2">
                         <div className="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center">
                           <BookOpen className="w-6 h-6 text-rose-300" />
                         </div>
-                        <p className="text-sm font-medium">No transactions yet</p>
-                        <p className="text-xs">Add your first transaction using the form.</p>
+                        <p className="text-sm font-medium">No transactions for {MONTH_NAMES[selectedMonth]} {selectedYear}</p>
+                        <p className="text-xs">Add one using the form, or switch to a different month.</p>
                       </div>
                     </TableCell>
                   </TableRow>
                 ) : (
-                  transactions.map((tx: any) => (
+                  monthlyTx.map((tx: any) => (
                     <TableRow key={tx.id} className="hover:bg-rose-50/30 transition-colors" data-testid={`row-transaction-${tx.id}`}>
                       <TableCell className="font-medium text-sm">{tx.date}</TableCell>
                       <TableCell>
