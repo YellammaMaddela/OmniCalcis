@@ -1,21 +1,25 @@
-import { createContext, useContext, ReactNode } from "react";
+import { createContext, useContext, ReactNode, useMemo } from "react";
 import { useLocalStorage } from "../lib/storage";
+import { getCurrencySymbol } from "../lib/locales";
 
 type AppContextType = {
-  language: string;
-  setLanguage: (lang: string) => void;
-  currency: string;
-  setCurrency: (curr: string) => void;
+  languageCode: string;
+  setLanguageCode: (lang: string) => void;
+  currencyCode: string;
+  setCurrencyCode: (curr: string) => void;
+  currencySymbol: string;
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useLocalStorage("finapp_language", "English");
-  const [currency, setCurrency] = useLocalStorage("finapp_currency", "INR ₹");
+  const [languageCode, setLanguageCode] = useLocalStorage("finapp_language", "en");
+  const [currencyCode, setCurrencyCode] = useLocalStorage("finapp_currency", "INR");
+
+  const currencySymbol = useMemo(() => getCurrencySymbol(currencyCode), [currencyCode]);
 
   return (
-    <AppContext.Provider value={{ language, setLanguage, currency, setCurrency }}>
+    <AppContext.Provider value={{ languageCode, setLanguageCode, currencyCode, setCurrencyCode, currencySymbol }}>
       {children}
     </AppContext.Provider>
   );
