@@ -55,13 +55,13 @@ export function GoalAdvisor() {
   if (data.income > 0) {
     if (expenseRatio > 70) {
       healthStatus = "danger";
-      healthMessage = `Expenses are ${expenseRatio.toFixed(1)}% of income. High spending in "${data.highestCategory}" — consider cutting back there first.`;
+      healthMessage = t("advisor.health.danger").replace("{ratio}", expenseRatio.toFixed(1)).replace("{cat}", data.highestCategory);
     } else if (expenseRatio > 50) {
       healthStatus = "warning";
-      healthMessage = `Expenses are ${expenseRatio.toFixed(1)}% of income. You're doing okay, but there's room to optimise your budget.`;
+      healthMessage = t("advisor.health.warning").replace("{ratio}", expenseRatio.toFixed(1));
     } else {
       healthStatus = "good";
-      healthMessage = `Excellent! Expenses at just ${expenseRatio.toFixed(1)}% of income. Your savings rate is healthy and building wealth momentum.`;
+      healthMessage = t("advisor.health.good").replace("{ratio}", expenseRatio.toFixed(1));
     }
   }
 
@@ -201,21 +201,21 @@ export function GoalAdvisor() {
         <div className="grid md:grid-cols-3 gap-4">
           {data.savingsRate > 30 ? (
             <>
-              <SuggCard title="Mutual Funds (Equity)" desc="Ideal for long-term wealth creation. High risk, high reward." returns="12–15% p.a." grad="from-violet-500 to-purple-600" estLabel={t("advisor.est.returns")} />
-              <SuggCard title="Gold ETF" desc="Hedge against inflation and market volatility." returns="8–10% p.a." grad="from-amber-500 to-yellow-500" estLabel={t("advisor.est.returns")} />
-              <SuggCard title="NPS Pension System" desc="Tax-efficient retirement planning with steady growth." returns="9–11% p.a." grad="from-blue-500 to-indigo-600" estLabel={t("advisor.est.returns")} />
+              <SuggCard title={t("advisor.inv.mf.title")} desc={t("advisor.inv.mf.desc")} returns="12–15% p.a." grad="from-violet-500 to-purple-600" estLabel={t("advisor.est.returns")} />
+              <SuggCard title={t("advisor.inv.gold.title")} desc={t("advisor.inv.gold.desc")} returns="8–10% p.a." grad="from-amber-500 to-yellow-500" estLabel={t("advisor.est.returns")} />
+              <SuggCard title={t("advisor.inv.nps.title")} desc={t("advisor.inv.nps.desc")} returns="9–11% p.a." grad="from-blue-500 to-indigo-600" estLabel={t("advisor.est.returns")} />
             </>
           ) : data.savingsRate >= 10 ? (
             <>
-              <SuggCard title="SIP (Mutual Funds)" desc="Invest small amounts regularly into diversified funds." returns="10–12% p.a." grad="from-emerald-500 to-teal-600" estLabel={t("advisor.est.returns")} />
-              <SuggCard title="Recurring Deposits" desc="Zero risk, guaranteed returns from your bank." returns="6–7% p.a." grad="from-blue-500 to-cyan-600" estLabel={t("advisor.est.returns")} />
-              <SuggCard title="PPF — Public Provident Fund" desc="Tax-free secure long-term savings scheme." returns="7.1% p.a." grad="from-fuchsia-500 to-violet-600" estLabel={t("advisor.est.returns")} />
+              <SuggCard title={t("advisor.inv.sip.title")} desc={t("advisor.inv.sip.desc")} returns="10–12% p.a." grad="from-emerald-500 to-teal-600" estLabel={t("advisor.est.returns")} />
+              <SuggCard title={t("advisor.inv.rd.title")} desc={t("advisor.inv.rd.desc")} returns="6–7% p.a." grad="from-blue-500 to-cyan-600" estLabel={t("advisor.est.returns")} />
+              <SuggCard title={t("advisor.inv.ppf.title")} desc={t("advisor.inv.ppf.desc")} returns="7.1% p.a." grad="from-fuchsia-500 to-violet-600" estLabel={t("advisor.est.returns")} />
             </>
           ) : (
             <>
-              <SuggCard title="Emergency Fund" desc="Build a liquid corpus of 3–6 months expenses first." returns="4–6% p.a." grad="from-rose-500 to-pink-600" estLabel={t("advisor.est.returns")} />
-              <SuggCard title="Clear High-Interest Debt" desc="Pay off credit cards or personal loans before investing." returns="Saves 18–36% p.a." grad="from-amber-500 to-orange-500" estLabel={t("advisor.est.returns")} />
-              <SuggCard title="Micro-SIPs" desc="Build the savings habit with very small monthly contributions." returns="10–12% p.a." grad="from-emerald-500 to-teal-600" estLabel={t("advisor.est.returns")} />
+              <SuggCard title={t("advisor.inv.ef.title")} desc={t("advisor.inv.ef.desc")} returns="4–6% p.a." grad="from-rose-500 to-pink-600" estLabel={t("advisor.est.returns")} />
+              <SuggCard title={t("advisor.inv.debt.title")} desc={t("advisor.inv.debt.desc")} returns="Saves 18–36% p.a." grad="from-amber-500 to-orange-500" estLabel={t("advisor.est.returns")} />
+              <SuggCard title={t("advisor.inv.msip.title")} desc={t("advisor.inv.msip.desc")} returns="10–12% p.a." grad="from-emerald-500 to-teal-600" estLabel={t("advisor.est.returns")} />
             </>
           )}
         </div>

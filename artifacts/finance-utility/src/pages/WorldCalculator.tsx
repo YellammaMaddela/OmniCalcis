@@ -84,6 +84,7 @@ export function WorldCalculator() {
 
 /* ── Basic Calculator ────────────────────────────────────────── */
 function BasicCalculator() {
+  const t = useT();
   const [display, setDisplay] = useState("0");
   const [prev, setPrev]       = useState<string | null>(null);
   const [op, setOp]           = useState<string | null>(null);
@@ -141,7 +142,7 @@ function BasicCalculator() {
           <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
             <Calculator className="w-3.5 h-3.5 text-white" />
           </div>
-          Calculator
+          {t("world.general")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-2">
@@ -189,6 +190,7 @@ function BasicCalculator() {
 
 /* ── BMI Calculator ──────────────────────────────────────────── */
 function BMICalculator() {
+  const t = useT();
   const [h, setH] = useState("");
   const [w, setW] = useState("");
   const bmi = calculateBMI(Number(h), Number(w));
@@ -196,7 +198,7 @@ function BMICalculator() {
 
   const catColor =
     category === "Underweight" ? "text-blue-600 bg-blue-50 border-blue-200"
-    : category === "Normal weight" ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+    : category === "Normal" ? "text-emerald-700 bg-emerald-50 border-emerald-200"
     : category === "Overweight" ? "text-amber-700 bg-amber-50 border-amber-200"
     : "text-rose-700 bg-rose-50 border-rose-200";
 
@@ -207,17 +209,17 @@ function BMICalculator() {
           <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-fuchsia-500 to-violet-600 flex items-center justify-center">
             <HeartPulse className="w-3.5 h-3.5 text-white" />
           </div>
-          BMI Calculator
+          {t("world.bmi")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Height (cm)</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.bmi.height")}</Label>
             <Input type="number" placeholder="175" value={h} onChange={(e) => setH(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Weight (kg)</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.bmi.weight")}</Label>
             <Input type="number" placeholder="70" value={w} onChange={(e) => setW(e.target.value)} className="bg-white" />
           </div>
         </div>
@@ -228,7 +230,7 @@ function BMICalculator() {
               <p className="text-2xl font-bold font-serif">{bmi.toFixed(1)}</p>
             </div>
             <div className="text-right">
-              <p className="text-xs font-semibold opacity-70">Status</p>
+              <p className="text-xs font-semibold opacity-70">{t("world.bmi.status")}</p>
               <p className="font-bold text-sm">{category}</p>
             </div>
           </div>
@@ -240,6 +242,7 @@ function BMICalculator() {
 
 /* ── Calorie Calculator ──────────────────────────────────────── */
 function CalorieCalculator() {
+  const t = useT();
   const [age, setAge]    = useState("");
   const [gender, setGender] = useState("male");
   const [h, setH]        = useState("");
@@ -259,44 +262,44 @@ function CalorieCalculator() {
           <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center">
             <HeartPulse className="w-3.5 h-3.5 text-white" />
           </div>
-          Daily Calorie Calculator
+          {t("world.calorie")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Age</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.calorie.age")}</Label>
             <Input type="number" placeholder="25" value={age} onChange={(e) => setAge(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Gender</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.calorie.gender")}</Label>
             <Select value={gender} onValueChange={setGender}>
               <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="male">Male</SelectItem>
-                <SelectItem value="female">Female</SelectItem>
+                <SelectItem value="male">{t("world.calorie.male")}</SelectItem>
+                <SelectItem value="female">{t("world.calorie.female")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Height (cm)</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.bmi.height")}</Label>
             <Input type="number" placeholder="175" value={h} onChange={(e) => setH(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Weight (kg)</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.bmi.weight")}</Label>
             <Input type="number" placeholder="70" value={w} onChange={(e) => setW(e.target.value)} className="bg-white" />
           </div>
         </div>
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground font-semibold">Activity Level</Label>
+          <Label className="text-xs text-muted-foreground font-semibold">{t("world.calorie.activity")}</Label>
           <Select value={activity} onValueChange={setActivity}>
             <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="1.2">Sedentary (office job)</SelectItem>
-              <SelectItem value="1.375">Light exercise (1–3 days/week)</SelectItem>
-              <SelectItem value="1.55">Moderate exercise (3–5 days/week)</SelectItem>
-              <SelectItem value="1.725">Heavy exercise (6–7 days/week)</SelectItem>
-              <SelectItem value="1.9">Athlete (2× daily)</SelectItem>
+              <SelectItem value="1.2">{t("world.calorie.sedentary")}</SelectItem>
+              <SelectItem value="1.375">{t("world.calorie.light")}</SelectItem>
+              <SelectItem value="1.55">{t("world.calorie.moderate")}</SelectItem>
+              <SelectItem value="1.725">{t("world.calorie.heavy")}</SelectItem>
+              <SelectItem value="1.9">{t("world.calorie.athlete")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -304,11 +307,11 @@ function CalorieCalculator() {
           <div className="rounded-xl bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 p-3">
             <div className="flex justify-between">
               <div>
-                <p className="text-xs font-semibold text-rose-600 uppercase tracking-wider">BMR</p>
+                <p className="text-xs font-semibold text-rose-600 uppercase tracking-wider">{t("world.calorie.bmr")}</p>
                 <p className="text-lg font-bold text-rose-700">{Math.round(bmr)} kcal</p>
               </div>
               <div className="text-right">
-                <p className="text-xs font-semibold text-rose-600 uppercase tracking-wider">Daily TDEE</p>
+                <p className="text-xs font-semibold text-rose-600 uppercase tracking-wider">{t("world.calorie.tdee")}</p>
                 <p className="text-lg font-bold text-rose-700">{Math.round(tdee)} kcal</p>
               </div>
             </div>
@@ -321,6 +324,7 @@ function CalorieCalculator() {
 
 /* ── Grade Calculator ────────────────────────────────────────── */
 function GradeCalculator() {
+  const t = useT();
   const [marks, setMarks]   = useState("");
   const [total, setTotal]   = useState("100");
 
@@ -340,28 +344,28 @@ function GradeCalculator() {
           <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
             <GraduationCap className="w-3.5 h-3.5 text-white" />
           </div>
-          Grade Calculator
+          {t("world.grade")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Marks Obtained</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.grade.marks")}</Label>
             <Input type="number" placeholder="85" value={marks} onChange={(e) => setMarks(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Total Marks</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.grade.total")}</Label>
             <Input type="number" placeholder="100" value={total} onChange={(e) => setTotal(e.target.value)} className="bg-white" />
           </div>
         </div>
         {pct > 0 && (
           <div className={`flex items-center justify-between rounded-xl border px-4 py-3 ${gradeColor}`}>
             <div>
-              <p className="text-xs font-semibold opacity-70 uppercase tracking-wider">Percentage</p>
+              <p className="text-xs font-semibold opacity-70 uppercase tracking-wider">{t("world.grade.pct")}</p>
               <p className="text-2xl font-bold font-serif">{pct.toFixed(1)}%</p>
             </div>
             <div className="text-right">
-              <p className="text-xs font-semibold opacity-70">Grade</p>
+              <p className="text-xs font-semibold opacity-70">{t("world.grade.grade")}</p>
               <p className="text-3xl font-black">{grade}</p>
             </div>
           </div>
@@ -373,6 +377,7 @@ function GradeCalculator() {
 
 /* ── GPA Calculator ──────────────────────────────────────────── */
 function GPACalculator() {
+  const t = useT();
   const GRADE_POINTS: Record<string, number> = { "O": 10, "A+": 9, "A": 8, "B+": 7, "B": 6, "C": 5, "F": 0 };
   const [subjects, setSubjects] = useState([
     { name: "Subject 1", credits: "4", grade: "A" },
@@ -394,7 +399,7 @@ function GPACalculator() {
           <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
             <GraduationCap className="w-3.5 h-3.5 text-white" />
           </div>
-          CGPA Calculator
+          {t("world.cgpa")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-3">
@@ -410,10 +415,10 @@ function GPACalculator() {
             </Select>
           </div>
         ))}
-        <button onClick={addSubject} className="text-xs text-violet-600 hover:text-violet-800 font-semibold">+ Add Subject</button>
+        <button onClick={addSubject} className="text-xs text-violet-600 hover:text-violet-800 font-semibold">{t("world.cgpa.add")}</button>
         <div className="rounded-xl bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-200 p-3 flex items-center justify-between">
           <div>
-            <p className="text-xs text-violet-600 font-semibold uppercase tracking-wider">Total Credits</p>
+            <p className="text-xs text-violet-600 font-semibold uppercase tracking-wider">{t("world.cgpa.credits")}</p>
             <p className="text-xl font-bold text-violet-700">{totalCredits}</p>
           </div>
           <div className="text-right">
@@ -428,6 +433,7 @@ function GPACalculator() {
 
 /* ── GST Calculator ──────────────────────────────────────────── */
 function GSTCalculator() {
+  const t = useT();
   const [amount, setAmount] = useState("");
   const [rate, setRate] = useState("18");
   const [inclusive, setInclusive] = useState(false);
@@ -444,17 +450,17 @@ function GSTCalculator() {
           <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
             <Briefcase className="w-3.5 h-3.5 text-white" />
           </div>
-          GST Calculator
+          {t("world.gst")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Amount (₹)</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.gst.amount")}</Label>
             <Input type="number" placeholder="1000" value={amount} onChange={(e) => setAmount(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">GST Rate %</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.gst.rate")}</Label>
             <Select value={rate} onValueChange={setRate}>
               <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -465,14 +471,14 @@ function GSTCalculator() {
         </div>
         <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
           <input type="checkbox" checked={inclusive} onChange={(e) => setInclusive(e.target.checked)} />
-          Amount is GST-inclusive
+          {t("world.gst.inclusive")}
         </label>
         {valid && (
           <div className="space-y-2">
             {[
-              { label: "Base Amount", val: base, color: "text-slate-700" },
+              { label: t("world.gst.base"), val: base, color: "text-slate-700" },
               { label: `GST (${rate}%)`, val: gstAmt, color: "text-amber-700" },
-              { label: "Total Amount", val: total, color: "text-emerald-700", bold: true },
+              { label: t("world.gst.total"), val: total, color: "text-emerald-700", bold: true },
             ].map((row) => (
               <div key={row.label} className={`flex justify-between py-1 border-b border-slate-100 last:border-0 ${row.color}`}>
                 <span className={`text-sm ${row.bold ? "font-bold" : "font-medium"}`}>{row.label}</span>
@@ -488,6 +494,7 @@ function GSTCalculator() {
 
 /* ── Profit / Margin Calculator ──────────────────────────────── */
 function ProfitCalculator() {
+  const t = useT();
   const [cost, setCost]     = useState("");
   const [selling, setSelling] = useState("");
 
@@ -503,26 +510,26 @@ function ProfitCalculator() {
           <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
             <Briefcase className="w-3.5 h-3.5 text-white" />
           </div>
-          Profit & Margin
+          {t("world.profit")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Cost Price</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.profit.cost")}</Label>
             <Input type="number" placeholder="100" value={cost} onChange={(e) => setCost(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Selling Price</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.profit.selling")}</Label>
             <Input type="number" placeholder="150" value={selling} onChange={(e) => setSelling(e.target.value)} className="bg-white" />
           </div>
         </div>
         {valid && (
           <div className={`rounded-xl border p-3 space-y-2 ${profit >= 0 ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"}`}>
             {[
-              { label: "Profit / Loss", val: `${profit >= 0 ? "+" : ""}${profit.toFixed(2)}` },
-              { label: "Profit Margin", val: `${margin.toFixed(1)}%` },
-              { label: "Markup %",      val: `${markup.toFixed(1)}%` },
+              { label: t("world.profit.pl"),     val: `${profit >= 0 ? "+" : ""}${profit.toFixed(2)}` },
+              { label: t("world.profit.margin"), val: `${margin.toFixed(1)}%` },
+              { label: t("world.profit.markup"), val: `${markup.toFixed(1)}%` },
             ].map((row) => (
               <div key={row.label} className="flex justify-between">
                 <span className="text-xs font-semibold text-slate-600">{row.label}</span>
@@ -538,6 +545,7 @@ function ProfitCalculator() {
 
 /* ── Compound Interest Calculator ────────────────────────────── */
 function CompoundInterestCalculator() {
+  const t = useT();
   const [principal, setPrincipal] = useState("");
   const [rate, setRate]           = useState("");
   const [years, setYears]         = useState("");
@@ -545,9 +553,9 @@ function CompoundInterestCalculator() {
 
   const n   = Number(freq);
   const r   = Number(rate) / 100;
-  const t   = Number(years);
+  const yrs = Number(years);
   const P   = Number(principal);
-  const A   = P > 0 && r > 0 && t > 0 ? P * Math.pow(1 + r / n, n * t) : 0;
+  const A   = P > 0 && r > 0 && yrs > 0 ? P * Math.pow(1 + r / n, n * yrs) : 0;
   const ci  = A - P;
 
   return (
@@ -557,30 +565,30 @@ function CompoundInterestCalculator() {
           <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
             <Briefcase className="w-3.5 h-3.5 text-white" />
           </div>
-          Compound Interest
+          {t("world.ci")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Principal (₹)</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.ci.principal")}</Label>
             <Input type="number" placeholder="10000" value={principal} onChange={(e) => setPrincipal(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Rate (% p.a.)</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.ci.rate")}</Label>
             <Input type="number" placeholder="8" value={rate} onChange={(e) => setRate(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Years</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.ci.years")}</Label>
             <Input type="number" placeholder="5" value={years} onChange={(e) => setYears(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground font-semibold">Compounding</Label>
+            <Label className="text-xs text-muted-foreground font-semibold">{t("world.ci.compounding")}</Label>
             <Select value={freq} onValueChange={setFreq}>
               <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="1">Yearly</SelectItem>
-                <SelectItem value="4">Quarterly</SelectItem>
+                <SelectItem value="4">{t("world.ci.quarterly")}</SelectItem>
                 <SelectItem value="12">Monthly</SelectItem>
                 <SelectItem value="365">Daily</SelectItem>
               </SelectContent>
@@ -590,9 +598,9 @@ function CompoundInterestCalculator() {
         {A > 0 && (
           <div className="rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 p-3 space-y-2">
             {[
-              { label: "Principal",         val: `₹ ${P.toLocaleString()}` },
-              { label: "Interest Earned",   val: `₹ ${ci.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`, color: "text-blue-700" },
-              { label: "Maturity Amount",   val: `₹ ${A.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`, bold: true, color: "text-indigo-700" },
+              { label: t("world.ci.principal"), val: `₹ ${P.toLocaleString()}` },
+              { label: t("world.ci.interest"),  val: `₹ ${ci.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`, color: "text-blue-700" },
+              { label: t("world.ci.maturity"),  val: `₹ ${A.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`, bold: true, color: "text-indigo-700" },
             ].map((row) => (
               <div key={row.label} className="flex justify-between">
                 <span className="text-xs font-semibold text-slate-600">{row.label}</span>
