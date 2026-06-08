@@ -53,17 +53,23 @@ export function SalaryCycle() {
     setIncomeSources(incomeSources.map((s: any) => s.id === id ? { ...s, [field]: value } : s));
 
   const TYPE_COLORS: Record<string, string> = {
-    Salary:    "from-emerald-500 to-teal-600",
-    Freelance: "from-violet-500 to-purple-600",
-    Business:  "from-amber-500 to-orange-500",
-    Rental:    "from-blue-500 to-indigo-600",
+    Salary:      "from-emerald-500 to-teal-600",
+    Freelance:   "from-violet-500 to-purple-600",
+    Business:    "from-amber-500 to-orange-500",
+    Rental:      "from-blue-500 to-indigo-600",
+    Agriculture: "from-lime-500 to-green-600",
+    FixedDeposit:"from-cyan-500 to-sky-600",
+    Website:     "from-rose-500 to-pink-600",
   };
 
   const INCOME_TYPES = [
-    { value: "Salary",    label: t("common.salary") },
-    { value: "Freelance", label: t("common.freelance") },
-    { value: "Business",  label: t("common.business") },
-    { value: "Rental",    label: t("common.rental") },
+    { value: "Salary",       label: t("common.salary") },
+    { value: "Freelance",    label: t("common.freelance") },
+    { value: "Business",     label: t("common.business") },
+    { value: "Rental",       label: t("common.rental") },
+    { value: "Agriculture",  label: t("common.agriculture") },
+    { value: "FixedDeposit", label: t("common.fixeddeposit") },
+    { value: "Website",      label: t("common.website") },
   ];
 
   return (

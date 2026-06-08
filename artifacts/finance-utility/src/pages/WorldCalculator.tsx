@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, HeartPulse, GraduationCap, Briefcase } from "lucide-react";
+import { Search, HeartPulse, GraduationCap, Briefcase, Calculator } from "lucide-react";
 import { calculateBMI, getBMICategory } from "../lib/calculations";
 import { useT } from "../hooks/useT";
 
@@ -34,6 +34,16 @@ export function WorldCalculator() {
       </div>
 
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 items-start">
+        {/* General / Basic Calculator */}
+        {(match("general") || match("calculator") || match("basic") || match("calc") || match(t("world.general"))) && (
+          <div className="space-y-6">
+            <h3 className="text-lg font-semibold flex items-center gap-2 border-b pb-2 text-indigo-700">
+              <Calculator className="w-5 h-5 text-indigo-500" /> {t("world.general")}
+            </h3>
+            <BasicCalculator />
+          </div>
+        )}
+
         {/* Health */}
         {(match("health") || match("bmi") || match("calorie") || match(t("world.health"))) && (
           <div className="space-y-6">
@@ -69,6 +79,111 @@ export function WorldCalculator() {
         )}
       </div>
     </div>
+  );
+}
+
+/* ── Basic Calculator ────────────────────────────────────────── */
+function BasicCalculator() {
+  const [display, setDisplay] = useState("0");
+  const [prev, setPrev]       = useState<string | null>(null);
+  const [op, setOp]           = useState<string | null>(null);
+  const [fresh, setFresh]     = useState(false);
+
+  const press = (val: string) => {
+    if (fresh) { setDisplay(val === "." ? "0." : val); setFresh(false); return; }
+    if (val === "." && display.includes(".")) return;
+    setDisplay(display === "0" && val !== "." ? val : display + val);
+  };
+
+  const operation = (o: string) => {
+    setPrev(display); setOp(o); setFresh(true);
+  };
+
+  const calculate = () => {
+    if (!prev || !op) return;
+    const a = parseFloat(prev), b = parseFloat(display);
+    let result = 0;
+    if (op === "+") result = a + b;
+    else if (op === "−") result = a - b;
+    else if (op === "×") result = a * b;
+    else if (op === "÷") result = b !== 0 ? a / b : 0;
+    const str = parseFloat(result.toFixed(10)).toString();
+    setDisplay(str); setPrev(null); setOp(null); setFresh(true);
+  };
+
+  const clear = () => { setDisplay("0"); setPrev(null); setOp(null); setFresh(false); };
+  const toggleSign = () => setDisplay((parseFloat(display) * -1).toString());
+  const percent = () => setDisplay((parseFloat(display) / 100).toString());
+  const backspace = () => setDisplay(display.length > 1 ? display.slice(0, -1) : "0");
+
+  const BtnRow = ({ children }: { children: React.ReactNode }) => (
+    <div className="grid grid-cols-4 gap-2">{children}</div>
+  );
+
+  const Btn = ({ label, onClick, variant = "default" }: { label: string; onClick: () => void; variant?: "default" | "op" | "eq" | "func" }) => {
+    const cls = {
+      default: "bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold",
+      func:    "bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold",
+      op:      "bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold",
+      eq:      "bg-gradient-to-br from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-bold",
+    }[variant];
+    return (
+      <button onClick={onClick} className={`rounded-xl h-12 text-sm transition-all active:scale-95 shadow-sm ${cls}`}>
+        {label}
+      </button>
+    );
+  };
+
+  return (
+    <Card className="border-indigo-100 shadow-sm overflow-hidden">
+      <CardHeader className="bg-gradient-to-r from-indigo-50 to-violet-50 border-b border-indigo-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-indigo-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
+            <Calculator className="w-3.5 h-3.5 text-white" />
+          </div>
+          Calculator
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-2">
+        <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-4 mb-3">
+          <div className="text-right">
+            {op && <p className="text-slate-400 text-xs h-4">{prev} {op}</p>}
+            {!op && <p className="text-slate-400 text-xs h-4"> </p>}
+            <p className="text-white text-3xl font-mono font-bold truncate">{display}</p>
+          </div>
+        </div>
+        <BtnRow>
+          <Btn label="C" onClick={clear} variant="func" />
+          <Btn label="+/−" onClick={toggleSign} variant="func" />
+          <Btn label="%" onClick={percent} variant="func" />
+          <Btn label="÷" onClick={() => operation("÷")} variant="op" />
+        </BtnRow>
+        <BtnRow>
+          <Btn label="7" onClick={() => press("7")} />
+          <Btn label="8" onClick={() => press("8")} />
+          <Btn label="9" onClick={() => press("9")} />
+          <Btn label="×" onClick={() => operation("×")} variant="op" />
+        </BtnRow>
+        <BtnRow>
+          <Btn label="4" onClick={() => press("4")} />
+          <Btn label="5" onClick={() => press("5")} />
+          <Btn label="6" onClick={() => press("6")} />
+          <Btn label="−" onClick={() => operation("−")} variant="op" />
+        </BtnRow>
+        <BtnRow>
+          <Btn label="1" onClick={() => press("1")} />
+          <Btn label="2" onClick={() => press("2")} />
+          <Btn label="3" onClick={() => press("3")} />
+          <Btn label="+" onClick={() => operation("+")} variant="op" />
+        </BtnRow>
+        <BtnRow>
+          <Btn label="⌫" onClick={backspace} variant="func" />
+          <Btn label="0" onClick={() => press("0")} />
+          <Btn label="." onClick={() => press(".")} />
+          <Btn label="=" onClick={calculate} variant="eq" />
+        </BtnRow>
+      </CardContent>
+    </Card>
   );
 }
 

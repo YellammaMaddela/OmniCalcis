@@ -34,8 +34,10 @@ export type TranslationKey =
   | "world.health" | "world.education" | "world.business"
   | "common.daily" | "common.weekly" | "common.monthly" | "common.yearly"
   | "common.salary" | "common.freelance" | "common.business" | "common.rental"
+  | "common.agriculture" | "common.fixeddeposit" | "common.website"
   | "common.export" | "common.entries" | "common.save" | "common.add" | "common.delete"
   | "common.search" | "common.no.results" | "common.netBalance"
+  | "world.general"
   | "countdown.days" | "countdown.hours" | "countdown.mins" | "countdown.secs";
 
 type T = Record<TranslationKey, string>;
@@ -95,6 +97,8 @@ const en: T = {
   "common.export": "Export", "common.entries": "entries", "common.save": "Save",
   "common.add": "Add", "common.delete": "Delete", "common.search": "Search", "common.no.results": "No results found",
   "common.netBalance": "Net Balance",
+  "common.agriculture": "Agriculture", "common.fixeddeposit": "Fixed Deposit", "common.website": "Website / Online",
+  "world.general": "General",
   "countdown.days": "Days", "countdown.hours": "Hours", "countdown.mins": "Mins", "countdown.secs": "Secs",
 };
 
@@ -152,6 +156,8 @@ const hi: T = {
   "common.export": "निर्यात", "common.entries": "प्रविष्टियां", "common.save": "सहेजें",
   "common.add": "जोड़ें", "common.delete": "हटाएं", "common.search": "खोजें", "common.no.results": "कोई परिणाम नहीं",
   "common.netBalance": "शुद्ध शेष",
+  "common.agriculture": "कृषि", "common.fixeddeposit": "सावधि जमा", "common.website": "वेबसाइट / ऑनलाइन",
+  "world.general": "सामान्य",
   "countdown.days": "दिन", "countdown.hours": "घंटे", "countdown.mins": "मिनट", "countdown.secs": "सेकंड",
 };
 
@@ -209,6 +215,8 @@ const te: T = {
   "common.export": "ఎగుమతి", "common.entries": "నమోదులు", "common.save": "సేవ్ చేయండి",
   "common.add": "జోడించు", "common.delete": "తొలగించు", "common.search": "వెతకండి", "common.no.results": "ఫలితాలు లేవు",
   "common.netBalance": "నికర బాకీ",
+  "common.agriculture": "వ్యవసాయం", "common.fixeddeposit": "స్థిర డిపాజిట్", "common.website": "వెబ్‌సైట్ / ఆన్‌లైన్",
+  "world.general": "సాధారణ",
   "countdown.days": "రోజులు", "countdown.hours": "గంటలు", "countdown.mins": "నిమిషాలు", "countdown.secs": "సెకన్లు",
 };
 
@@ -266,6 +274,8 @@ const ta: T = {
   "common.export": "ஏற்றுமதி", "common.entries": "பதிவுகள்", "common.save": "சேமிக்கவும்",
   "common.add": "சேர்க்கவும்", "common.delete": "நீக்கவும்", "common.search": "தேடவும்", "common.no.results": "முடிவுகள் இல்லை",
   "common.netBalance": "நிகர இருப்பு",
+  "common.agriculture": "விவசாயம்", "common.fixeddeposit": "நிலையான வைப்பு", "common.website": "இணையதளம் / ஆன்லைன்",
+  "world.general": "பொது",
   "countdown.days": "நாட்கள்", "countdown.hours": "மணிநேரம்", "countdown.mins": "நிமிடங்கள்", "countdown.secs": "விநாடிகள்",
 };
 
@@ -323,6 +333,8 @@ const bn: T = {
   "common.export": "রপ্তানি", "common.entries": "এন্ট্রি", "common.save": "সংরক্ষণ করুন",
   "common.add": "যোগ করুন", "common.delete": "মুছুন", "common.search": "খুঁজুন", "common.no.results": "কোনো ফলাফল নেই",
   "common.netBalance": "নিট ব্যালেন্স",
+  "common.agriculture": "কৃষি", "common.fixeddeposit": "স্থায়ী আমানত", "common.website": "ওয়েবসাইট / অনলাইন",
+  "world.general": "সাধারণ",
   "countdown.days": "দিন", "countdown.hours": "ঘণ্টা", "countdown.mins": "মিনিট", "countdown.secs": "সেকেন্ড",
 };
 
@@ -380,6 +392,8 @@ const mr: T = {
   "common.export": "निर्यात", "common.entries": "नोंदी", "common.save": "जतन करा",
   "common.add": "जोडा", "common.delete": "हटवा", "common.search": "शोधा", "common.no.results": "कोणतेही परिणाम नाही",
   "common.netBalance": "निव्वळ शिल्लक",
+  "common.agriculture": "शेती", "common.fixeddeposit": "मुदत ठेव", "common.website": "वेबसाइट / ऑनलाइन",
+  "world.general": "सामान्य",
   "countdown.days": "दिवस", "countdown.hours": "तास", "countdown.mins": "मिनिटे", "countdown.secs": "सेकंद",
 };
 
@@ -437,6 +451,8 @@ const kn: T = {
   "common.export": "ರಫ್ತು", "common.entries": "ನಮೂದುಗಳು", "common.save": "ಉಳಿಸಿ",
   "common.add": "ಸೇರಿಸಿ", "common.delete": "ಅಳಿಸಿ", "common.search": "ಹುಡುಕಿ", "common.no.results": "ಯಾವುದೇ ಫಲಿತಾಂಶ ಇಲ್ಲ",
   "common.netBalance": "ನಿವ್ವಳ ಬಾಕಿ",
+  "common.agriculture": "ಕೃಷಿ", "common.fixeddeposit": "ಸ್ಥಿರ ಠೇವಣಿ", "common.website": "ವೆಬ್‌ಸೈಟ್ / ಆನ್‌ಲೈನ್",
+  "world.general": "ಸಾಮಾನ್ಯ",
   "countdown.days": "ದಿನಗಳು", "countdown.hours": "ಗಂಟೆಗಳು", "countdown.mins": "ನಿಮಿಷಗಳು", "countdown.secs": "ಸೆಕೆಂಡುಗಳು",
 };
 
@@ -494,6 +510,8 @@ const gu: T = {
   "common.export": "નિકાસ", "common.entries": "એન્ટ્રી", "common.save": "સાચવો",
   "common.add": "ઉમેરો", "common.delete": "ઉઠ", "common.search": "શોધો", "common.no.results": "કોઈ પરિણામ નહીં",
   "common.netBalance": "ચોખ્ખી શેષ",
+  "common.agriculture": "ખેતી", "common.fixeddeposit": "ફિક્સ્ડ ડિપોઝિટ", "common.website": "વેબસાઇટ / ઓનલાઇન",
+  "world.general": "સામાન્ય",
   "countdown.days": "દિવસ", "countdown.hours": "કલાક", "countdown.mins": "મિનિટ", "countdown.secs": "સેકન્ડ",
 };
 
@@ -551,6 +569,8 @@ const ml: T = {
   "common.export": "കയറ്റുമതി", "common.entries": "എൻ‌ട്രികൾ", "common.save": "സേവ് ചെയ്യൂ",
   "common.add": "ചേർക്കൂ", "common.delete": "ഇല്ലാതാക്കൂ", "common.search": "തിരയൂ", "common.no.results": "ഫലങ്ങൾ ഇല്ല",
   "common.netBalance": "ആകെ ബാക്കി",
+  "common.agriculture": "കൃഷി", "common.fixeddeposit": "ഫിക്സഡ് ഡിപ്പോസിറ്റ്", "common.website": "വെബ്‌സൈറ്റ് / ഓൺലൈൻ",
+  "world.general": "പൊതു",
   "countdown.days": "ദിവസങ്ങൾ", "countdown.hours": "മണിക്കൂറുകൾ", "countdown.mins": "മിനിട്ടുകൾ", "countdown.secs": "സെക്കൻഡുകൾ",
 };
 
@@ -608,6 +628,8 @@ const pa: T = {
   "common.export": "ਨਿਰਯਾਤ", "common.entries": "ਐਂਟਰੀਆਂ", "common.save": "ਸੁਰੱਖਿਅਤ ਕਰੋ",
   "common.add": "ਜੋੜੋ", "common.delete": "ਮਿਟਾਓ", "common.search": "ਖੋਜੋ", "common.no.results": "ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ",
   "common.netBalance": "ਸ਼ੁੱਧ ਬਕਾਇਆ",
+  "common.agriculture": "ਖੇਤੀਬਾੜੀ", "common.fixeddeposit": "ਫਿਕਸਡ ਡਿਪੌਜ਼ਿਟ", "common.website": "ਵੈੱਬਸਾਈਟ / ਔਨਲਾਈਨ",
+  "world.general": "ਆਮ",
   "countdown.days": "ਦਿਨ", "countdown.hours": "ਘੰਟੇ", "countdown.mins": "ਮਿੰਟ", "countdown.secs": "ਸਕਿੰਟ",
 };
 
@@ -665,6 +687,8 @@ const or: T = {
   "common.export": "ରପ୍ତାନି", "common.entries": "ପ୍ରବିଷ୍ଟି", "common.save": "ସଞ୍ଚୟ",
   "common.add": "ଯୋଡ", "common.delete": "ଲିଭାଅ", "common.search": "ଖୋଜ", "common.no.results": "ଫଳ ନାହିଁ",
   "common.netBalance": "ନିଟ ଶେଷ",
+  "common.agriculture": "କୃଷି", "common.fixeddeposit": "ସ୍ଥାୟୀ ଜମା", "common.website": "ୱେବସାଇଟ / ଅନଲାଇନ",
+  "world.general": "ସାଧାରଣ",
   "countdown.days": "ଦିନ", "countdown.hours": "ଘଣ୍ଟା", "countdown.mins": "ମିନିଟ", "countdown.secs": "ସେକେଣ୍ଡ",
 };
 
@@ -722,6 +746,8 @@ const ur: T = {
   "common.export": "برآمد", "common.entries": "اندراجات", "common.save": "محفوظ کریں",
   "common.add": "شامل کریں", "common.delete": "حذف کریں", "common.search": "تلاش", "common.no.results": "کوئی نتیجہ نہیں",
   "common.netBalance": "خالص بقیہ",
+  "common.agriculture": "زراعت", "common.fixeddeposit": "میعادی ودیعت", "common.website": "ویب سائٹ / آن لائن",
+  "world.general": "عمومی",
   "countdown.days": "دن", "countdown.hours": "گھنٹے", "countdown.mins": "منٹ", "countdown.secs": "سیکنڈ",
 };
 
@@ -779,6 +805,8 @@ const as: T = {
   "common.export": "ৰপ্তানি", "common.entries": "প্ৰৱিষ্টি", "common.save": "সংৰক্ষণ কৰক",
   "common.add": "যোগ কৰক", "common.delete": "মচক", "common.search": "বিচাৰক", "common.no.results": "কোনো ফলাফল নাই",
   "common.netBalance": "নেট বেলেঞ্চ",
+  "common.agriculture": "কৃষি", "common.fixeddeposit": "স্থায়ী আমানত", "common.website": "ৱেবছাইট / অনলাইন",
+  "world.general": "সাধাৰণ",
   "countdown.days": "দিন", "countdown.hours": "ঘণ্টা", "countdown.mins": "মিনিট", "countdown.secs": "ছেকেণ্ড",
 };
 
@@ -836,6 +864,8 @@ const sa: T = {
   "common.export": "निर्यातः", "common.entries": "प्रविष्टयः", "common.save": "रक्षत",
   "common.add": "योजयत", "common.delete": "हन्यत", "common.search": "अन्वेषयत", "common.no.results": "न परिणामाः",
   "common.netBalance": "शुद्धशेषम्",
+  "common.agriculture": "कृषिः", "common.fixeddeposit": "स्थायी निक्षेपः", "common.website": "जालपुटम् / ऑनलाइन",
+  "world.general": "सामान्यम्",
   "countdown.days": "दिनानि", "countdown.hours": "घण्टाः", "countdown.mins": "मिनिटाः", "countdown.secs": "सेकण्डाः",
 };
 
