@@ -3,103 +3,160 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, HeartPulse, GraduationCap, Briefcase, Calculator } from "lucide-react";
+import {
+  Search, HeartPulse, GraduationCap, Briefcase, Calculator,
+  ShoppingBag, ArrowLeftRight, Clock, Users, Calendar,
+} from "lucide-react";
 import { calculateBMI, getBMICategory } from "../lib/calculations";
 import { useT } from "../hooks/useT";
 
+/* ── helpers ─────────────────────────────────────────────────── */
+const Row = ({ label, value, bold, color }: { label: string; value: string; bold?: boolean; color?: string }) => (
+  <div className={`flex justify-between py-1 border-b border-slate-100 last:border-0 ${color ?? "text-slate-700"}`}>
+    <span className={`text-sm ${bold ? "font-bold" : "font-medium"}`}>{label}</span>
+    <span className={`text-sm ${bold ? "font-bold" : ""}`}>{value}</span>
+  </div>
+);
+
+const ResultBox = ({ children, className }: { children: React.ReactNode; className?: string }) => (
+  <div className={`rounded-xl p-3 space-y-1 ${className ?? "bg-slate-50 border border-slate-200"}`}>{children}</div>
+);
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN COMPONENT
+═══════════════════════════════════════════════════════════════ */
 export function WorldCalculator() {
   const t = useT();
   const [searchTerm, setSearchTerm] = useState("");
-
   const match = (text: string) => text.toLowerCase().includes(searchTerm.toLowerCase());
+  const any = (...words: string[]) => words.some(match);
+
+  const SECTIONS = [
+    {
+      id: "general",
+      icon: Calculator, color: "text-indigo-700", iconColor: "text-indigo-500",
+      label: t("world.general"),
+      show: any("general","calculator","basic","calc","percent",t("world.general")),
+      items: [
+        { show: any("basic","calculator","general",t("world.general")),       el: <BasicCalculator /> },
+        { show: any("percent","percentage","general",t("world.general")),     el: <PercentageCalculator /> },
+      ],
+    },
+    {
+      id: "health",
+      icon: HeartPulse, color: "text-fuchsia-700", iconColor: "text-fuchsia-500",
+      label: t("world.health"),
+      show: any("health","bmi","calorie","age","birthday",t("world.health")),
+      items: [
+        { show: any("bmi","health",t("world.health")),             el: <BMICalculator /> },
+        { show: any("calorie","health",t("world.health")),         el: <CalorieCalculator /> },
+        { show: any("age","birthday","born","health",t("world.health")), el: <AgeCalculator /> },
+      ],
+    },
+    {
+      id: "education",
+      icon: GraduationCap, color: "text-blue-700", iconColor: "text-blue-500",
+      label: t("world.education"),
+      show: any("education","grade","gpa","cgpa","marks",t("world.education")),
+      items: [
+        { show: any("grade","marks","education",t("world.education")), el: <GradeCalculator /> },
+        { show: any("gpa","cgpa","education",t("world.education")),    el: <GPACalculator /> },
+      ],
+    },
+    {
+      id: "finance",
+      icon: Briefcase, color: "text-amber-700", iconColor: "text-amber-500",
+      label: t("world.business"),
+      show: any("finance","gst","profit","margin","compound","interest","emi","loan",t("world.business")),
+      items: [
+        { show: any("emi","loan","finance",t("world.business")),                    el: <EMICalculator /> },
+        { show: any("gst","finance","tax",t("world.business")),                     el: <GSTCalculator /> },
+        { show: any("profit","margin","finance",t("world.business")),               el: <ProfitCalculator /> },
+        { show: any("compound","interest","finance",t("world.business")),           el: <CompoundInterestCalculator /> },
+      ],
+    },
+    {
+      id: "shopping",
+      icon: ShoppingBag, color: "text-rose-700", iconColor: "text-rose-500",
+      label: "Shopping",
+      show: any("shopping","discount","sale","tip","split","bill","restaurant"),
+      items: [
+        { show: any("discount","sale","shopping","off"),             el: <DiscountCalculator /> },
+        { show: any("tip","split","bill","restaurant","shopping"),   el: <TipSplitCalculator /> },
+      ],
+    },
+    {
+      id: "convert",
+      icon: ArrowLeftRight, color: "text-teal-700", iconColor: "text-teal-500",
+      label: "Unit Converter",
+      show: any("convert","unit","length","weight","temperature","volume","km","kg","celsius","fahrenheit","litre"),
+      items: [
+        { show: true, el: <UnitConverter /> },
+      ],
+    },
+    {
+      id: "dailylife",
+      icon: Clock, color: "text-violet-700", iconColor: "text-violet-500",
+      label: "Daily Life",
+      show: any("daily","date","days","speed","distance","time","area","room","floor"),
+      items: [
+        { show: any("date","days","daily"),                              el: <DateDiffCalculator /> },
+        { show: any("speed","distance","time","travel","daily"),         el: <SpeedCalculator /> },
+        { show: any("area","room","floor","land","daily"),               el: <AreaCalculator /> },
+      ],
+    },
+  ];
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div className="space-y-6 animate-in fade-in duration-500">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h2 className="text-3xl font-serif font-bold bg-gradient-to-r from-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+          <h2 className="text-2xl font-bold bg-gradient-to-r from-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
             {t("world.title")}
           </h2>
-          <p className="text-muted-foreground mt-1 text-sm">{t("world.subtitle")}</p>
+          <p className="text-muted-foreground mt-0.5 text-sm">{t("world.subtitle")}</p>
         </div>
-        <div className="relative w-full md:w-64">
+        <div className="relative w-full sm:w-60">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder={t("world.search")}
-            className="pl-9 bg-card"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+          <Input placeholder={t("world.search")} className="pl-9 bg-white" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 items-start">
-        {/* General / Basic Calculator */}
-        {(match("general") || match("calculator") || match("basic") || match("calc") || match(t("world.general"))) && (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold flex items-center gap-2 border-b pb-2 text-indigo-700">
-              <Calculator className="w-5 h-5 text-indigo-500" /> {t("world.general")}
-            </h3>
-            <BasicCalculator />
-          </div>
-        )}
-
-        {/* Health */}
-        {(match("health") || match("bmi") || match("calorie") || match(t("world.health"))) && (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold flex items-center gap-2 border-b pb-2 text-fuchsia-700">
-              <HeartPulse className="w-5 h-5 text-fuchsia-500" /> {t("world.health")}
-            </h3>
-            {(match("bmi") || match("health") || match(t("world.health"))) && <BMICalculator />}
-            {(match("calorie") || match("health") || match(t("world.health"))) && <CalorieCalculator />}
-          </div>
-        )}
-
-        {/* Education */}
-        {(match("education") || match("grade") || match("gpa") || match("percentage") || match(t("world.education"))) && (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold flex items-center gap-2 border-b pb-2 text-blue-700">
-              <GraduationCap className="w-5 h-5 text-blue-500" /> {t("world.education")}
-            </h3>
-            {(match("grade") || match("education") || match(t("world.education"))) && <GradeCalculator />}
-            {(match("gpa") || match("education") || match(t("world.education"))) && <GPACalculator />}
-          </div>
-        )}
-
-        {/* Business */}
-        {(match("business") || match("gst") || match("profit") || match("margin") || match("compound") || match("interest") || match(t("world.business"))) && (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold flex items-center gap-2 border-b pb-2 text-amber-700">
-              <Briefcase className="w-5 h-5 text-amber-500" /> {t("world.business")}
-            </h3>
-            {(match("gst") || match("business") || match(t("world.business"))) && <GSTCalculator />}
-            {(match("profit") || match("margin") || match("business") || match(t("world.business"))) && <ProfitCalculator />}
-            {(match("compound") || match("interest") || match("business") || match(t("world.business"))) && <CompoundInterestCalculator />}
-          </div>
-        )}
+      <div className="grid md:grid-cols-2 gap-6 items-start">
+        {SECTIONS.map((section) => {
+          const visibleItems = section.items.filter(i => i.show);
+          if (!section.show || visibleItems.length === 0) return null;
+          const Icon = section.icon;
+          return (
+            <div key={section.id} className="space-y-4">
+              <h3 className={`text-base font-bold flex items-center gap-2 border-b pb-2 ${section.color}`}>
+                <Icon className={`w-4 h-4 ${section.iconColor}`} /> {section.label}
+              </h3>
+              {visibleItems.map((item, i) => <div key={i}>{item.el}</div>)}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-/* ── Basic Calculator ────────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════
+   1. BASIC CALCULATOR
+════════════════════════════════════════════════════════════════ */
 function BasicCalculator() {
   const t = useT();
   const [display, setDisplay] = useState("0");
-  const [prev, setPrev]       = useState<string | null>(null);
-  const [op, setOp]           = useState<string | null>(null);
-  const [fresh, setFresh]     = useState(false);
+  const [prev, setPrev] = useState<string | null>(null);
+  const [op, setOp] = useState<string | null>(null);
+  const [fresh, setFresh] = useState(false);
 
   const press = (val: string) => {
     if (fresh) { setDisplay(val === "." ? "0." : val); setFresh(false); return; }
     if (val === "." && display.includes(".")) return;
     setDisplay(display === "0" && val !== "." ? val : display + val);
   };
-
-  const operation = (o: string) => {
-    setPrev(display); setOp(o); setFresh(true);
-  };
-
+  const operation = (o: string) => { setPrev(display); setOp(o); setFresh(true); };
   const calculate = () => {
     if (!prev || !op) return;
     const a = parseFloat(prev), b = parseFloat(display);
@@ -108,87 +165,616 @@ function BasicCalculator() {
     else if (op === "−") result = a - b;
     else if (op === "×") result = a * b;
     else if (op === "÷") result = b !== 0 ? a / b : 0;
-    const str = parseFloat(result.toFixed(10)).toString();
-    setDisplay(str); setPrev(null); setOp(null); setFresh(true);
+    setDisplay(parseFloat(result.toFixed(10)).toString());
+    setPrev(null); setOp(null); setFresh(true);
   };
-
   const clear = () => { setDisplay("0"); setPrev(null); setOp(null); setFresh(false); };
   const toggleSign = () => setDisplay((parseFloat(display) * -1).toString());
-  const percent = () => setDisplay((parseFloat(display) / 100).toString());
-  const backspace = () => setDisplay(display.length > 1 ? display.slice(0, -1) : "0");
+  const pct = () => setDisplay((parseFloat(display) / 100).toString());
+  const back = () => setDisplay(display.length > 1 ? display.slice(0, -1) : "0");
 
-  const BtnRow = ({ children }: { children: React.ReactNode }) => (
-    <div className="grid grid-cols-4 gap-2">{children}</div>
-  );
-
-  const Btn = ({ label, onClick, variant = "default" }: { label: string; onClick: () => void; variant?: "default" | "op" | "eq" | "func" }) => {
-    const cls = {
-      default: "bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold",
-      func:    "bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold",
-      op:      "bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold",
-      eq:      "bg-gradient-to-br from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-bold",
-    }[variant];
-    return (
-      <button onClick={onClick} className={`rounded-xl h-12 text-sm transition-all active:scale-95 shadow-sm ${cls}`}>
-        {label}
-      </button>
-    );
+  const Btn = ({ label, onClick, v = "def" }: { label: string; onClick: () => void; v?: "def"|"op"|"eq"|"fn" }) => {
+    const cls = { def:"bg-slate-100 hover:bg-slate-200 text-slate-800", fn:"bg-slate-200 hover:bg-slate-300 text-slate-700", op:"bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold", eq:"bg-gradient-to-br from-indigo-500 to-violet-600 text-white font-bold" }[v];
+    return <button onClick={onClick} className={`rounded-xl h-12 text-sm font-semibold transition-all active:scale-95 shadow-sm ${cls}`}>{label}</button>;
   };
 
   return (
-    <Card className="border-indigo-100 shadow-sm overflow-hidden">
+    <Card className="border-indigo-100 shadow-sm">
       <CardHeader className="bg-gradient-to-r from-indigo-50 to-violet-50 border-b border-indigo-100 pb-3">
         <CardTitle className="text-sm flex items-center gap-2 text-indigo-800">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
-            <Calculator className="w-3.5 h-3.5 text-white" />
-          </div>
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center"><Calculator className="w-3.5 h-3.5 text-white" /></div>
           {t("world.general")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-2">
-        <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-4 mb-3">
-          <div className="text-right">
-            {op && <p className="text-slate-400 text-xs h-4">{prev} {op}</p>}
-            {!op && <p className="text-slate-400 text-xs h-4"> </p>}
-            <p className="text-white text-3xl font-mono font-bold truncate">{display}</p>
-          </div>
+        <div className="bg-slate-900 rounded-xl p-4 mb-3">
+          {op && <p className="text-slate-400 text-xs h-4 text-right">{prev} {op}</p>}
+          {!op && <p className="text-slate-400 text-xs h-4"> </p>}
+          <p className="text-white text-3xl font-mono font-bold truncate text-right">{display}</p>
         </div>
-        <BtnRow>
-          <Btn label="C" onClick={clear} variant="func" />
-          <Btn label="+/−" onClick={toggleSign} variant="func" />
-          <Btn label="%" onClick={percent} variant="func" />
-          <Btn label="÷" onClick={() => operation("÷")} variant="op" />
-        </BtnRow>
-        <BtnRow>
-          <Btn label="7" onClick={() => press("7")} />
-          <Btn label="8" onClick={() => press("8")} />
-          <Btn label="9" onClick={() => press("9")} />
-          <Btn label="×" onClick={() => operation("×")} variant="op" />
-        </BtnRow>
-        <BtnRow>
-          <Btn label="4" onClick={() => press("4")} />
-          <Btn label="5" onClick={() => press("5")} />
-          <Btn label="6" onClick={() => press("6")} />
-          <Btn label="−" onClick={() => operation("−")} variant="op" />
-        </BtnRow>
-        <BtnRow>
-          <Btn label="1" onClick={() => press("1")} />
-          <Btn label="2" onClick={() => press("2")} />
-          <Btn label="3" onClick={() => press("3")} />
-          <Btn label="+" onClick={() => operation("+")} variant="op" />
-        </BtnRow>
-        <BtnRow>
-          <Btn label="⌫" onClick={backspace} variant="func" />
-          <Btn label="0" onClick={() => press("0")} />
-          <Btn label="." onClick={() => press(".")} />
-          <Btn label="=" onClick={calculate} variant="eq" />
-        </BtnRow>
+        {[
+          [{ l:"C",v:"fn",fn:clear },{ l:"+/−",v:"fn",fn:toggleSign },{ l:"%",v:"fn",fn:pct },{ l:"÷",v:"op",fn:()=>operation("÷") }],
+          [{ l:"7",fn:()=>press("7") },{ l:"8",fn:()=>press("8") },{ l:"9",fn:()=>press("9") },{ l:"×",v:"op",fn:()=>operation("×") }],
+          [{ l:"4",fn:()=>press("4") },{ l:"5",fn:()=>press("5") },{ l:"6",fn:()=>press("6") },{ l:"−",v:"op",fn:()=>operation("−") }],
+          [{ l:"1",fn:()=>press("1") },{ l:"2",fn:()=>press("2") },{ l:"3",fn:()=>press("3") },{ l:"+",v:"op",fn:()=>operation("+") }],
+          [{ l:"⌫",v:"fn",fn:back },{ l:"0",fn:()=>press("0") },{ l:".",fn:()=>press(".") },{ l:"=",v:"eq",fn:calculate }],
+        ].map((row, ri) => (
+          <div key={ri} className="grid grid-cols-4 gap-2">
+            {row.map((b: any) => <Btn key={b.l} label={b.l} onClick={b.fn} v={b.v as any} />)}
+          </div>
+        ))}
       </CardContent>
     </Card>
   );
 }
 
-/* ── BMI Calculator ──────────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════
+   2. PERCENTAGE CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function PercentageCalculator() {
+  const [mode, setMode] = useState("of");
+  const [a, setA] = useState("");
+  const [b, setB] = useState("");
+
+  let result = "";
+  const na = parseFloat(a), nb = parseFloat(b);
+  if (!isNaN(na) && !isNaN(nb)) {
+    if (mode === "of")       result = `${((na / 100) * nb).toFixed(2)}`;
+    if (mode === "is")       result = `${((na / nb) * 100).toFixed(2)}%`;
+    if (mode === "increase") result = `${(nb * (1 + na / 100)).toFixed(2)}  (↑${(nb * na / 100).toFixed(2)})`;
+    if (mode === "decrease") result = `${(nb * (1 - na / 100)).toFixed(2)}  (↓${(nb * na / 100).toFixed(2)})`;
+  }
+
+  const MODES = [
+    { id:"of",       label:"X% of Y" },
+    { id:"is",       label:"X is what % of Y" },
+    { id:"increase", label:"Y + X% increase" },
+    { id:"decrease", label:"Y − X% decrease" },
+  ];
+
+  const labels: Record<string, [string,string]> = {
+    of:       ["Percentage (X)", "Value (Y)"],
+    is:       ["Part (X)", "Whole (Y)"],
+    increase: ["Rate (X%)", "Value (Y)"],
+    decrease: ["Rate (X%)", "Value (Y)"],
+  };
+
+  return (
+    <Card className="border-indigo-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-indigo-50 to-slate-50 border-b border-indigo-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-indigo-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-400 to-blue-500 flex items-center justify-center"><span className="text-white font-bold text-xs">%</span></div>
+          Percentage Calculator
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-1.5">
+          {MODES.map(m => (
+            <button key={m.id} onClick={() => setMode(m.id)}
+              className={`text-xs rounded-lg px-2 py-1.5 font-semibold border transition-all ${mode===m.id ? "bg-indigo-500 text-white border-indigo-500" : "bg-white text-slate-500 border-slate-200 hover:border-indigo-300"}`}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">{labels[mode][0]}</Label>
+            <Input type="number" placeholder="25" value={a} onChange={e=>setA(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">{labels[mode][1]}</Label>
+            <Input type="number" placeholder="200" value={b} onChange={e=>setB(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {result && (
+          <div className="rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-center">
+            <p className="text-xs text-indigo-500 font-semibold">Result</p>
+            <p className="text-2xl font-bold text-indigo-700 font-serif">{result}</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   3. AGE CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function AgeCalculator() {
+  const [dob, setDob] = useState("");
+
+  let years = 0, months = 0, days = 0, totalDays = 0;
+  if (dob) {
+    const birth = new Date(dob);
+    const today = new Date();
+    totalDays = Math.floor((today.getTime() - birth.getTime()) / 86400000);
+    years = today.getFullYear() - birth.getFullYear();
+    months = today.getMonth() - birth.getMonth();
+    days   = today.getDate()  - birth.getDate();
+    if (days < 0) { months--; const prev = new Date(today.getFullYear(), today.getMonth(), 0); days += prev.getDate(); }
+    if (months < 0) { years--; months += 12; }
+  }
+
+  return (
+    <Card className="border-fuchsia-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-fuchsia-50 to-pink-50 border-b border-fuchsia-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-fuchsia-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-fuchsia-500 to-pink-500 flex items-center justify-center"><Calendar className="w-3.5 h-3.5 text-white" /></div>
+          Age Calculator
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground font-semibold">Date of Birth</Label>
+          <Input type="date" value={dob} onChange={e=>setDob(e.target.value)} className="bg-white" max={new Date().toISOString().split("T")[0]} />
+        </div>
+        {dob && totalDays > 0 && (
+          <div className="grid grid-cols-3 gap-2">
+            {[{ label:"Years", val:years }, { label:"Months", val:months }, { label:"Days", val:days }].map(item=>(
+              <div key={item.label} className="rounded-xl bg-fuchsia-50 border border-fuchsia-200 p-2 text-center">
+                <p className="text-2xl font-bold text-fuchsia-700">{item.val}</p>
+                <p className="text-xs text-fuchsia-500 font-semibold">{item.label}</p>
+              </div>
+            ))}
+            <div className="col-span-3 rounded-xl bg-pink-50 border border-pink-200 p-2 text-center">
+              <p className="text-xs text-pink-500 font-semibold">Total Days Lived</p>
+              <p className="text-xl font-bold text-pink-700">{totalDays.toLocaleString()}</p>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   4. EMI CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function EMICalculator() {
+  const [principal, setPrincipal] = useState("");
+  const [rate, setRate] = useState("");
+  const [months, setMonths] = useState("");
+
+  const P = parseFloat(principal), r = parseFloat(rate) / 1200, n = parseInt(months);
+  const emi = P && r && n ? (P * r * Math.pow(1+r,n)) / (Math.pow(1+r,n)-1) : 0;
+  const total = emi * n;
+  const interest = total - P;
+
+  return (
+    <Card className="border-amber-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-amber-50 to-yellow-50 border-b border-amber-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-amber-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-white" /></div>
+          EMI Calculator
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Loan Amount (₹)</Label>
+            <Input type="number" placeholder="500000" value={principal} onChange={e=>setPrincipal(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Interest Rate (% p.a.)</Label>
+            <Input type="number" placeholder="8.5" value={rate} onChange={e=>setRate(e.target.value)} className="bg-white" />
+          </div>
+          <div className="col-span-2 space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Tenure (months)</Label>
+            <Input type="number" placeholder="60" value={months} onChange={e=>setMonths(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {emi > 0 && (
+          <ResultBox className="bg-amber-50 border border-amber-200 space-y-2">
+            <div className="rounded-lg bg-amber-500 text-white text-center py-2 px-4 mb-2">
+              <p className="text-xs font-semibold opacity-80">Monthly EMI</p>
+              <p className="text-2xl font-bold">₹ {emi.toLocaleString("en-IN", { maximumFractionDigits:0 })}</p>
+            </div>
+            <Row label="Total Payment"   value={`₹ ${total.toLocaleString("en-IN",{maximumFractionDigits:0})}`} />
+            <Row label="Total Interest"  value={`₹ ${interest.toLocaleString("en-IN",{maximumFractionDigits:0})}`} color="text-rose-600" />
+            <Row label="Principal"       value={`₹ ${P.toLocaleString("en-IN",{maximumFractionDigits:0})}`} bold />
+          </ResultBox>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   5. DISCOUNT CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function DiscountCalculator() {
+  const [price, setPrice] = useState("");
+  const [disc, setDisc] = useState("");
+
+  const orig = parseFloat(price), pct = parseFloat(disc);
+  const savings = orig && pct ? (orig * pct) / 100 : 0;
+  const final   = orig - savings;
+
+  return (
+    <Card className="border-rose-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-rose-50 to-pink-50 border-b border-rose-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-rose-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center"><ShoppingBag className="w-3.5 h-3.5 text-white" /></div>
+          Discount / Sale Price
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Original Price (₹)</Label>
+            <Input type="number" placeholder="1000" value={price} onChange={e=>setPrice(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Discount (%)</Label>
+            <Input type="number" placeholder="20" value={disc} onChange={e=>setDisc(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {savings > 0 && (
+          <ResultBox className="bg-rose-50 border border-rose-200">
+            <Row label="Original Price" value={`₹ ${orig.toLocaleString()}`} />
+            <Row label={`Discount (${pct}%)`} value={`− ₹ ${savings.toFixed(2)}`} color="text-rose-600" />
+            <Row label="You Pay" value={`₹ ${final.toFixed(2)}`} bold color="text-emerald-700" />
+            <div className="mt-2 rounded-lg bg-emerald-100 border border-emerald-200 text-center py-2">
+              <p className="text-xs text-emerald-600 font-semibold">You Save</p>
+              <p className="text-xl font-bold text-emerald-700">₹ {savings.toFixed(2)}</p>
+            </div>
+          </ResultBox>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   6. TIP & BILL SPLITTER
+════════════════════════════════════════════════════════════════ */
+function TipSplitCalculator() {
+  const [bill, setBill] = useState("");
+  const [tip, setTip] = useState("10");
+  const [people, setPeople] = useState("2");
+
+  const billN = parseFloat(bill), tipN = parseFloat(tip), peopleN = parseInt(people) || 1;
+  const tipAmt  = billN && tipN ? (billN * tipN) / 100 : 0;
+  const total   = billN + tipAmt;
+  const perPerson = total / peopleN;
+
+  return (
+    <Card className="border-emerald-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-emerald-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center"><Users className="w-3.5 h-3.5 text-white" /></div>
+          Tip & Bill Splitter
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Bill Amount (₹)</Label>
+            <Input type="number" placeholder="500" value={bill} onChange={e=>setBill(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Tip %</Label>
+            <Select value={tip} onValueChange={setTip}>
+              <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {["5","10","15","18","20","25"].map(v=><SelectItem key={v} value={v}>{v}%</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="col-span-2 space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Split Between (people)</Label>
+            <Input type="number" placeholder="2" value={people} min="1" onChange={e=>setPeople(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {billN > 0 && (
+          <ResultBox className="bg-emerald-50 border border-emerald-200">
+            <Row label="Bill"     value={`₹ ${billN.toFixed(2)}`} />
+            <Row label={`Tip (${tip}%)`} value={`₹ ${tipAmt.toFixed(2)}`} color="text-amber-600" />
+            <Row label="Total"   value={`₹ ${total.toFixed(2)}`} bold />
+            {peopleN > 1 && (
+              <div className="mt-2 rounded-lg bg-teal-100 border border-teal-200 text-center py-2">
+                <p className="text-xs text-teal-600 font-semibold">Each person pays</p>
+                <p className="text-2xl font-bold text-teal-700">₹ {perPerson.toFixed(2)}</p>
+              </div>
+            )}
+          </ResultBox>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   7. UNIT CONVERTER
+════════════════════════════════════════════════════════════════ */
+type UnitTab = "length"|"weight"|"temperature"|"volume";
+
+const UNITS: Record<UnitTab, { label: string; units: { id:string; name:string; toBase:(v:number)=>number; fromBase:(v:number)=>number }[] }> = {
+  length: {
+    label: "Length",
+    units: [
+      { id:"mm",   name:"mm",        toBase:v=>v/1000,           fromBase:v=>v*1000 },
+      { id:"cm",   name:"cm",        toBase:v=>v/100,            fromBase:v=>v*100 },
+      { id:"m",    name:"m",         toBase:v=>v,                fromBase:v=>v },
+      { id:"km",   name:"km",        toBase:v=>v*1000,           fromBase:v=>v/1000 },
+      { id:"inch", name:"inch",      toBase:v=>v*0.0254,         fromBase:v=>v/0.0254 },
+      { id:"feet", name:"feet",      toBase:v=>v*0.3048,         fromBase:v=>v/0.3048 },
+      { id:"yard", name:"yard",      toBase:v=>v*0.9144,         fromBase:v=>v/0.9144 },
+      { id:"mile", name:"mile",      toBase:v=>v*1609.344,       fromBase:v=>v/1609.344 },
+    ],
+  },
+  weight: {
+    label: "Weight",
+    units: [
+      { id:"mg",  name:"mg",  toBase:v=>v/1000000, fromBase:v=>v*1000000 },
+      { id:"g",   name:"g",   toBase:v=>v/1000,    fromBase:v=>v*1000 },
+      { id:"kg",  name:"kg",  toBase:v=>v,         fromBase:v=>v },
+      { id:"t",   name:"ton", toBase:v=>v*1000,    fromBase:v=>v/1000 },
+      { id:"oz",  name:"oz",  toBase:v=>v*0.02835, fromBase:v=>v/0.02835 },
+      { id:"lb",  name:"lb",  toBase:v=>v*0.4536,  fromBase:v=>v/0.4536 },
+    ],
+  },
+  temperature: {
+    label: "Temperature",
+    units: [
+      { id:"c", name:"°C", toBase:v=>v,              fromBase:v=>v },
+      { id:"f", name:"°F", toBase:v=>(v-32)*5/9,     fromBase:v=>v*9/5+32 },
+      { id:"k", name:"K",  toBase:v=>v-273.15,        fromBase:v=>v+273.15 },
+    ],
+  },
+  volume: {
+    label: "Volume",
+    units: [
+      { id:"ml",  name:"mL",      toBase:v=>v,         fromBase:v=>v },
+      { id:"l",   name:"L",       toBase:v=>v*1000,    fromBase:v=>v/1000 },
+      { id:"gal", name:"gallon",  toBase:v=>v*3785.41, fromBase:v=>v/3785.41 },
+      { id:"cup", name:"cup",     toBase:v=>v*240,     fromBase:v=>v/240 },
+      { id:"tsp", name:"tsp",     toBase:v=>v*4.929,   fromBase:v=>v/4.929 },
+      { id:"tbsp",name:"tbsp",    toBase:v=>v*14.787,  fromBase:v=>v/14.787 },
+    ],
+  },
+};
+
+function UnitConverter() {
+  const [tab, setTab] = useState<UnitTab>("length");
+  const [from, setFrom] = useState("m");
+  const [to, setTo]     = useState("feet");
+  const [val, setVal]   = useState("");
+
+  const group = UNITS[tab];
+  const fromU = group.units.find(u=>u.id===from);
+  const toU   = group.units.find(u=>u.id===to);
+  const result = val && fromU && toU ? toU.fromBase(fromU.toBase(parseFloat(val))) : null;
+
+  const TABS: { id: UnitTab; emoji: string }[] = [
+    { id:"length",      emoji:"📏" },
+    { id:"weight",      emoji:"⚖️" },
+    { id:"temperature", emoji:"🌡️" },
+    { id:"volume",      emoji:"🧪" },
+  ];
+
+  const switchUnits = () => {
+    const tmp = from;
+    setFrom(to);
+    setTo(tmp);
+  };
+
+  return (
+    <Card className="border-teal-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-teal-50 to-cyan-50 border-b border-teal-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-teal-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center"><ArrowLeftRight className="w-3.5 h-3.5 text-white" /></div>
+          Unit Converter
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        {/* Category tabs */}
+        <div className="flex gap-1.5">
+          {TABS.map(t => (
+            <button key={t.id} onClick={()=>{ setTab(t.id); const u=UNITS[t.id].units; setFrom(u[0].id); setTo(u[1]?.id||u[0].id); }}
+              className={`flex-1 text-xs rounded-lg py-1.5 font-semibold border transition-all ${tab===t.id ? "bg-teal-500 text-white border-teal-500" : "bg-white text-slate-500 border-slate-200"}`}>
+              {t.emoji}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-center text-muted-foreground font-semibold">{group.label}</p>
+
+        {/* From / To */}
+        <div className="grid grid-cols-[1fr_auto_1fr] gap-2 items-end">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">From</Label>
+            <Select value={from} onValueChange={setFrom}>
+              <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
+              <SelectContent>{group.units.map(u=><SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <button onClick={switchUnits} className="h-10 px-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-700 text-xs font-bold transition-colors">⇄</button>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">To</Label>
+            <Select value={to} onValueChange={setTo}>
+              <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
+              <SelectContent>{group.units.map(u=><SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground font-semibold">Value</Label>
+          <Input type="number" placeholder="Enter value" value={val} onChange={e=>setVal(e.target.value)} className="bg-white" />
+        </div>
+        {result !== null && (
+          <div className="rounded-xl bg-teal-50 border border-teal-200 p-3 text-center">
+            <p className="text-xs text-teal-500 font-semibold">{val} {fromU?.name} =</p>
+            <p className="text-2xl font-bold text-teal-700 font-serif">
+              {parseFloat(result.toPrecision(7)).toLocaleString()} {toU?.name}
+            </p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   8. DATE DIFFERENCE CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function DateDiffCalculator() {
+  const today = new Date().toISOString().split("T")[0];
+  const [d1, setD1] = useState(today);
+  const [d2, setD2] = useState(today);
+
+  const ms   = Math.abs(new Date(d2).getTime() - new Date(d1).getTime());
+  const days  = Math.floor(ms / 86400000);
+  const weeks = Math.floor(days / 7);
+  const months= Math.floor(days / 30.44);
+  const years = Math.floor(days / 365.25);
+
+  return (
+    <Card className="border-violet-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-violet-50 to-purple-50 border-b border-violet-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-violet-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center"><Calendar className="w-3.5 h-3.5 text-white" /></div>
+          Date Difference
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Start Date</Label>
+            <Input type="date" value={d1} onChange={e=>setD1(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">End Date</Label>
+            <Input type="date" value={d2} onChange={e=>setD2(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {days >= 0 && (
+          <div className="grid grid-cols-2 gap-2">
+            {[{ label:"Days", val:days }, { label:"Weeks", val:weeks }, { label:"Months", val:months }, { label:"Years", val:years }].map(item=>(
+              <div key={item.label} className="rounded-xl bg-violet-50 border border-violet-200 p-2.5 text-center">
+                <p className="text-xl font-bold text-violet-700">{item.val.toLocaleString()}</p>
+                <p className="text-xs text-violet-500 font-semibold">{item.label}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   9. SPEED / DISTANCE / TIME
+════════════════════════════════════════════════════════════════ */
+function SpeedCalculator() {
+  const [speed, setSpeed] = useState("");
+  const [dist,  setDist]  = useState("");
+  const [time,  setTime]  = useState("");
+
+  const s = parseFloat(speed), d = parseFloat(dist), t = parseFloat(time);
+  let solve = "";
+  if (d && t && !speed) solve = `Speed = ${(d/t).toFixed(2)} km/h`;
+  else if (s && t && !dist) solve = `Distance = ${(s*t).toFixed(2)} km`;
+  else if (s && d && !time) solve = `Time = ${(d/s).toFixed(2)} h`;
+
+  return (
+    <Card className="border-blue-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-blue-50 to-sky-50 border-b border-blue-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-blue-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-sky-500 flex items-center justify-center"><Clock className="w-3.5 h-3.5 text-white" /></div>
+          Speed · Distance · Time
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <p className="text-xs text-muted-foreground">Fill any two — get the third.</p>
+        <div className="space-y-2">
+          {[
+            { label:"Speed (km/h)", val:speed, set:setSpeed },
+            { label:"Distance (km)", val:dist,  set:setDist },
+            { label:"Time (hours)", val:time,  set:setTime },
+          ].map(f=>(
+            <div key={f.label} className="flex items-center gap-3">
+              <Label className="text-xs text-muted-foreground font-semibold w-28 shrink-0">{f.label}</Label>
+              <Input type="number" value={f.val} onChange={e=>f.set(e.target.value)} className="bg-white flex-1" />
+            </div>
+          ))}
+        </div>
+        {solve && (
+          <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 text-center">
+            <p className="text-lg font-bold text-blue-700">{solve}</p>
+          </div>
+        )}
+        <button onClick={()=>{ setSpeed(""); setDist(""); setTime(""); }} className="text-xs text-slate-400 hover:text-slate-600 w-full text-center">Clear all</button>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   10. AREA CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function AreaCalculator() {
+  const [shape, setShape] = useState("rectangle");
+  const [a, setA] = useState("");
+  const [b, setB] = useState("");
+
+  const na = parseFloat(a), nb = parseFloat(b);
+  let area = 0, formula = "";
+  if (shape === "rectangle" && na && nb) { area = na * nb; formula = `${na} × ${nb}`; }
+  if (shape === "circle"    && na)       { area = Math.PI * na * na; formula = `π × ${na}²`; }
+  if (shape === "triangle"  && na && nb) { area = 0.5 * na * nb; formula = `½ × ${na} × ${nb}`; }
+  if (shape === "square"    && na)       { area = na * na; formula = `${na}²`; }
+
+  const SHAPES = [
+    { id:"rectangle", label:"Rectangle", fields:["Length","Width"] },
+    { id:"square",    label:"Square",    fields:["Side"] },
+    { id:"circle",    label:"Circle",    fields:["Radius"] },
+    { id:"triangle",  label:"Triangle",  fields:["Base","Height"] },
+  ];
+  const current = SHAPES.find(s=>s.id===shape)!;
+
+  return (
+    <Card className="border-emerald-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-emerald-50 to-green-50 border-b border-emerald-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-emerald-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center"><span className="text-white font-bold text-xs">□</span></div>
+          Area Calculator
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-4 gap-1.5">
+          {SHAPES.map(s=>(
+            <button key={s.id} onClick={()=>{ setShape(s.id); setA(""); setB(""); }}
+              className={`text-xs rounded-lg py-1.5 font-semibold border transition-all ${shape===s.id ? "bg-emerald-500 text-white border-emerald-500" : "bg-white text-slate-500 border-slate-200"}`}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div className="space-y-2">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">{current.fields[0]}</Label>
+            <Input type="number" placeholder="0" value={a} onChange={e=>setA(e.target.value)} className="bg-white" />
+          </div>
+          {current.fields[1] && (
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground font-semibold">{current.fields[1]}</Label>
+              <Input type="number" placeholder="0" value={b} onChange={e=>setB(e.target.value)} className="bg-white" />
+            </div>
+          )}
+        </div>
+        {area > 0 && (
+          <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center">
+            <p className="text-xs text-emerald-500 font-semibold">{formula}</p>
+            <p className="text-2xl font-bold text-emerald-700 font-serif">{parseFloat(area.toFixed(4)).toLocaleString()} sq units</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   BMI CALCULATOR
+════════════════════════════════════════════════════════════════ */
 function BMICalculator() {
   const t = useT();
   const [h, setH] = useState("");
@@ -198,17 +784,15 @@ function BMICalculator() {
 
   const catColor =
     category === "Underweight" ? "text-blue-600 bg-blue-50 border-blue-200"
-    : category === "Normal" ? "text-emerald-700 bg-emerald-50 border-emerald-200"
-    : category === "Overweight" ? "text-amber-700 bg-amber-50 border-amber-200"
+    : category === "Normal"    ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+    : category === "Overweight"? "text-amber-700 bg-amber-50 border-amber-200"
     : "text-rose-700 bg-rose-50 border-rose-200";
 
   return (
-    <Card className="border-fuchsia-100 shadow-sm overflow-hidden">
+    <Card className="border-fuchsia-100 shadow-sm">
       <CardHeader className="bg-gradient-to-r from-fuchsia-50 to-violet-50 border-b border-fuchsia-100 pb-3">
         <CardTitle className="text-sm flex items-center gap-2 text-fuchsia-800">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-fuchsia-500 to-violet-600 flex items-center justify-center">
-            <HeartPulse className="w-3.5 h-3.5 text-white" />
-          </div>
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-fuchsia-500 to-violet-600 flex items-center justify-center"><HeartPulse className="w-3.5 h-3.5 text-white" /></div>
           {t("world.bmi")}
         </CardTitle>
       </CardHeader>
@@ -216,11 +800,11 @@ function BMICalculator() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.bmi.height")}</Label>
-            <Input type="number" placeholder="175" value={h} onChange={(e) => setH(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="175" value={h} onChange={e=>setH(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.bmi.weight")}</Label>
-            <Input type="number" placeholder="70" value={w} onChange={(e) => setW(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="70" value={w} onChange={e=>setW(e.target.value)} className="bg-white" />
           </div>
         </div>
         {bmi > 0 && (
@@ -240,28 +824,28 @@ function BMICalculator() {
   );
 }
 
-/* ── Calorie Calculator ──────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════
+   CALORIE CALCULATOR
+════════════════════════════════════════════════════════════════ */
 function CalorieCalculator() {
   const t = useT();
-  const [age, setAge]    = useState("");
+  const [age, setAge] = useState("");
   const [gender, setGender] = useState("male");
-  const [h, setH]        = useState("");
-  const [w, setW]        = useState("");
+  const [h, setH] = useState("");
+  const [w, setW] = useState("");
   const [activity, setActivity] = useState("1.2");
 
   const bmr = gender === "male"
-    ? 10 * Number(w) + 6.25 * Number(h) - 5 * Number(age) + 5
-    : 10 * Number(w) + 6.25 * Number(h) - 5 * Number(age) - 161;
+    ? 10*Number(w)+6.25*Number(h)-5*Number(age)+5
+    : 10*Number(w)+6.25*Number(h)-5*Number(age)-161;
   const tdee = bmr * Number(activity);
   const valid = age && h && w && bmr > 0;
 
   return (
-    <Card className="border-rose-100 shadow-sm overflow-hidden">
+    <Card className="border-rose-100 shadow-sm">
       <CardHeader className="bg-gradient-to-r from-rose-50 to-pink-50 border-b border-rose-100 pb-3">
         <CardTitle className="text-sm flex items-center gap-2 text-rose-800">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center">
-            <HeartPulse className="w-3.5 h-3.5 text-white" />
-          </div>
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center"><HeartPulse className="w-3.5 h-3.5 text-white" /></div>
           {t("world.calorie")}
         </CardTitle>
       </CardHeader>
@@ -269,7 +853,7 @@ function CalorieCalculator() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.calorie.age")}</Label>
-            <Input type="number" placeholder="25" value={age} onChange={(e) => setAge(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="25" value={age} onChange={e=>setAge(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.calorie.gender")}</Label>
@@ -283,11 +867,11 @@ function CalorieCalculator() {
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.bmi.height")}</Label>
-            <Input type="number" placeholder="175" value={h} onChange={(e) => setH(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="175" value={h} onChange={e=>setH(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.bmi.weight")}</Label>
-            <Input type="number" placeholder="70" value={w} onChange={(e) => setW(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="70" value={w} onChange={e=>setW(e.target.value)} className="bg-white" />
           </div>
         </div>
         <div className="space-y-1">
@@ -304,16 +888,14 @@ function CalorieCalculator() {
           </Select>
         </div>
         {valid && (
-          <div className="rounded-xl bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 p-3">
-            <div className="flex justify-between">
-              <div>
-                <p className="text-xs font-semibold text-rose-600 uppercase tracking-wider">{t("world.calorie.bmr")}</p>
-                <p className="text-lg font-bold text-rose-700">{Math.round(bmr)} kcal</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs font-semibold text-rose-600 uppercase tracking-wider">{t("world.calorie.tdee")}</p>
-                <p className="text-lg font-bold text-rose-700">{Math.round(tdee)} kcal</p>
-              </div>
+          <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 flex justify-between">
+            <div>
+              <p className="text-xs font-semibold text-rose-600 uppercase tracking-wider">{t("world.calorie.bmr")}</p>
+              <p className="text-lg font-bold text-rose-700">{Math.round(bmr)} kcal</p>
+            </div>
+            <div className="text-right">
+              <p className="text-xs font-semibold text-rose-600 uppercase tracking-wider">{t("world.calorie.tdee")}</p>
+              <p className="text-lg font-bold text-rose-700">{Math.round(tdee)} kcal</p>
             </div>
           </div>
         )}
@@ -322,28 +904,23 @@ function CalorieCalculator() {
   );
 }
 
-/* ── Grade Calculator ────────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════
+   GRADE CALCULATOR
+════════════════════════════════════════════════════════════════ */
 function GradeCalculator() {
   const t = useT();
-  const [marks, setMarks]   = useState("");
-  const [total, setTotal]   = useState("100");
+  const [marks, setMarks] = useState("");
+  const [total, setTotal] = useState("100");
 
-  const pct = total && marks ? (Number(marks) / Number(total)) * 100 : 0;
-  const grade =
-    pct >= 90 ? "A+" : pct >= 80 ? "A" : pct >= 70 ? "B+" : pct >= 60 ? "B"
-    : pct >= 50 ? "C" : pct >= 40 ? "D" : "F";
-  const gradeColor =
-    pct >= 70 ? "text-emerald-700 bg-emerald-50 border-emerald-200"
-    : pct >= 50 ? "text-amber-700 bg-amber-50 border-amber-200"
-    : "text-rose-700 bg-rose-50 border-rose-200";
+  const pct = total && marks ? (Number(marks)/Number(total))*100 : 0;
+  const grade = pct>=90?"A+":pct>=80?"A":pct>=70?"B+":pct>=60?"B":pct>=50?"C":pct>=40?"D":"F";
+  const gradeColor = pct>=70?"text-emerald-700 bg-emerald-50 border-emerald-200":pct>=50?"text-amber-700 bg-amber-50 border-amber-200":"text-rose-700 bg-rose-50 border-rose-200";
 
   return (
-    <Card className="border-blue-100 shadow-sm overflow-hidden">
+    <Card className="border-blue-100 shadow-sm">
       <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-100 pb-3">
         <CardTitle className="text-sm flex items-center gap-2 text-blue-800">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
-            <GraduationCap className="w-3.5 h-3.5 text-white" />
-          </div>
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center"><GraduationCap className="w-3.5 h-3.5 text-white" /></div>
           {t("world.grade")}
         </CardTitle>
       </CardHeader>
@@ -351,11 +928,11 @@ function GradeCalculator() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.grade.marks")}</Label>
-            <Input type="number" placeholder="85" value={marks} onChange={(e) => setMarks(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="85" value={marks} onChange={e=>setMarks(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.grade.total")}</Label>
-            <Input type="number" placeholder="100" value={total} onChange={(e) => setTotal(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="100" value={total} onChange={e=>setTotal(e.target.value)} className="bg-white" />
           </div>
         </div>
         {pct > 0 && (
@@ -375,48 +952,44 @@ function GradeCalculator() {
   );
 }
 
-/* ── GPA Calculator ──────────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════
+   GPA CALCULATOR
+════════════════════════════════════════════════════════════════ */
 function GPACalculator() {
   const t = useT();
-  const GRADE_POINTS: Record<string, number> = { "O": 10, "A+": 9, "A": 8, "B+": 7, "B": 6, "C": 5, "F": 0 };
+  const GRADE_POINTS: Record<string,number> = { "O":10,"A+":9,"A":8,"B+":7,"B":6,"C":5,"F":0 };
   const [subjects, setSubjects] = useState([
-    { name: "Subject 1", credits: "4", grade: "A" },
-    { name: "Subject 2", credits: "3", grade: "B+" },
+    { name:"Subject 1", credits:"4", grade:"A" },
+    { name:"Subject 2", credits:"3", grade:"B+" },
   ]);
 
-  const totalCredits = subjects.reduce((s, sub) => s + Number(sub.credits), 0);
-  const weightedPoints = subjects.reduce((s, sub) => s + Number(sub.credits) * (GRADE_POINTS[sub.grade] ?? 0), 0);
-  const cgpa = totalCredits > 0 ? weightedPoints / totalCredits : 0;
-
-  const addSubject = () => setSubjects([...subjects, { name: `Subject ${subjects.length + 1}`, credits: "3", grade: "B" }]);
-  const update = (i: number, field: string, val: string) =>
-    setSubjects(subjects.map((s, idx) => idx === i ? { ...s, [field]: val } : s));
+  const totalCredits   = subjects.reduce((s,sub)=>s+Number(sub.credits),0);
+  const weightedPoints = subjects.reduce((s,sub)=>s+Number(sub.credits)*(GRADE_POINTS[sub.grade]??0),0);
+  const cgpa = totalCredits>0 ? weightedPoints/totalCredits : 0;
+  const addSubject = ()=>setSubjects([...subjects,{ name:`Subject ${subjects.length+1}`, credits:"3", grade:"B" }]);
+  const update = (i:number, field:string, val:string)=>setSubjects(subjects.map((s,idx)=>idx===i?{...s,[field]:val}:s));
 
   return (
-    <Card className="border-violet-100 shadow-sm overflow-hidden">
+    <Card className="border-violet-100 shadow-sm">
       <CardHeader className="bg-gradient-to-r from-violet-50 to-purple-50 border-b border-violet-100 pb-3">
         <CardTitle className="text-sm flex items-center gap-2 text-violet-800">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
-            <GraduationCap className="w-3.5 h-3.5 text-white" />
-          </div>
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center"><GraduationCap className="w-3.5 h-3.5 text-white" /></div>
           {t("world.cgpa")}
         </CardTitle>
       </CardHeader>
       <CardContent className="pt-4 space-y-3">
-        {subjects.map((sub, i) => (
+        {subjects.map((sub,i)=>(
           <div key={i} className="grid grid-cols-[1fr_60px_80px] gap-2 items-end">
-            <Input value={sub.name} onChange={(e) => update(i, "name", e.target.value)} className="bg-white text-xs h-8" />
-            <Input type="number" value={sub.credits} onChange={(e) => update(i, "credits", e.target.value)} className="bg-white text-xs h-8" placeholder="Cr" />
-            <Select value={sub.grade} onValueChange={(v) => update(i, "grade", v)}>
+            <Input value={sub.name} onChange={e=>update(i,"name",e.target.value)} className="bg-white text-xs h-8" />
+            <Input type="number" value={sub.credits} onChange={e=>update(i,"credits",e.target.value)} className="bg-white text-xs h-8" placeholder="Cr" />
+            <Select value={sub.grade} onValueChange={v=>update(i,"grade",v)}>
               <SelectTrigger className="bg-white h-8 text-xs"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {Object.keys(GRADE_POINTS).map((g) => <SelectItem key={g} value={g}>{g} ({GRADE_POINTS[g]})</SelectItem>)}
-              </SelectContent>
+              <SelectContent>{Object.keys(GRADE_POINTS).map(g=><SelectItem key={g} value={g}>{g} ({GRADE_POINTS[g]})</SelectItem>)}</SelectContent>
             </Select>
           </div>
         ))}
         <button onClick={addSubject} className="text-xs text-violet-600 hover:text-violet-800 font-semibold">{t("world.cgpa.add")}</button>
-        <div className="rounded-xl bg-gradient-to-br from-violet-50 to-purple-50 border border-violet-200 p-3 flex items-center justify-between">
+        <div className="rounded-xl bg-violet-50 border border-violet-200 p-3 flex items-center justify-between">
           <div>
             <p className="text-xs text-violet-600 font-semibold uppercase tracking-wider">{t("world.cgpa.credits")}</p>
             <p className="text-xl font-bold text-violet-700">{totalCredits}</p>
@@ -431,25 +1004,25 @@ function GPACalculator() {
   );
 }
 
-/* ── GST Calculator ──────────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════
+   GST CALCULATOR
+════════════════════════════════════════════════════════════════ */
 function GSTCalculator() {
   const t = useT();
   const [amount, setAmount] = useState("");
-  const [rate, setRate] = useState("18");
+  const [rate, setRate]     = useState("18");
   const [inclusive, setInclusive] = useState(false);
 
-  const base    = inclusive ? Number(amount) / (1 + Number(rate) / 100) : Number(amount);
-  const gstAmt  = base * (Number(rate) / 100);
-  const total   = base + gstAmt;
-  const valid   = amount && Number(amount) > 0;
+  const base   = inclusive ? Number(amount)/(1+Number(rate)/100) : Number(amount);
+  const gstAmt = base*(Number(rate)/100);
+  const total  = base+gstAmt;
+  const valid  = amount && Number(amount)>0;
 
   return (
-    <Card className="border-amber-100 shadow-sm overflow-hidden">
+    <Card className="border-amber-100 shadow-sm">
       <CardHeader className="bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-100 pb-3">
         <CardTitle className="text-sm flex items-center gap-2 text-amber-800">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
-            <Briefcase className="w-3.5 h-3.5 text-white" />
-          </div>
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-white" /></div>
           {t("world.gst")}
         </CardTitle>
       </CardHeader>
@@ -457,59 +1030,50 @@ function GSTCalculator() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.gst.amount")}</Label>
-            <Input type="number" placeholder="1000" value={amount} onChange={(e) => setAmount(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="1000" value={amount} onChange={e=>setAmount(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.gst.rate")}</Label>
             <Select value={rate} onValueChange={setRate}>
               <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {["0","5","12","18","28"].map((r) => <SelectItem key={r} value={r}>{r}%</SelectItem>)}
-              </SelectContent>
+              <SelectContent>{["0","5","12","18","28"].map(r=><SelectItem key={r} value={r}>{r}%</SelectItem>)}</SelectContent>
             </Select>
           </div>
         </div>
         <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-          <input type="checkbox" checked={inclusive} onChange={(e) => setInclusive(e.target.checked)} />
+          <input type="checkbox" checked={inclusive} onChange={e=>setInclusive(e.target.checked)} />
           {t("world.gst.inclusive")}
         </label>
         {valid && (
-          <div className="space-y-2">
-            {[
-              { label: t("world.gst.base"), val: base, color: "text-slate-700" },
-              { label: `GST (${rate}%)`, val: gstAmt, color: "text-amber-700" },
-              { label: t("world.gst.total"), val: total, color: "text-emerald-700", bold: true },
-            ].map((row) => (
-              <div key={row.label} className={`flex justify-between py-1 border-b border-slate-100 last:border-0 ${row.color}`}>
-                <span className={`text-sm ${row.bold ? "font-bold" : "font-medium"}`}>{row.label}</span>
-                <span className={`text-sm ${row.bold ? "font-bold" : ""}`}>₹ {row.val.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
-              </div>
-            ))}
-          </div>
+          <ResultBox>
+            <Row label={t("world.gst.base")} value={`₹ ${base.toLocaleString("en-IN",{maximumFractionDigits:2})}`} />
+            <Row label={`GST (${rate}%)`}    value={`₹ ${gstAmt.toLocaleString("en-IN",{maximumFractionDigits:2})}`} color="text-amber-700" />
+            <Row label={t("world.gst.total")} value={`₹ ${total.toLocaleString("en-IN",{maximumFractionDigits:2})}`} bold />
+          </ResultBox>
         )}
       </CardContent>
     </Card>
   );
 }
 
-/* ── Profit / Margin Calculator ──────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════
+   PROFIT & MARGIN
+════════════════════════════════════════════════════════════════ */
 function ProfitCalculator() {
   const t = useT();
-  const [cost, setCost]     = useState("");
+  const [cost, setCost]       = useState("");
   const [selling, setSelling] = useState("");
 
-  const profit = Number(selling) - Number(cost);
-  const margin = Number(selling) > 0 ? (profit / Number(selling)) * 100 : 0;
-  const markup = Number(cost)    > 0 ? (profit / Number(cost)) * 100 : 0;
-  const valid  = cost && selling;
+  const profit = Number(selling)-Number(cost);
+  const margin = Number(selling)>0 ? (profit/Number(selling))*100 : 0;
+  const markup  = Number(cost)>0    ? (profit/Number(cost))*100    : 0;
+  const valid   = cost && selling;
 
   return (
-    <Card className="border-emerald-100 shadow-sm overflow-hidden">
+    <Card className="border-emerald-100 shadow-sm">
       <CardHeader className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-100 pb-3">
         <CardTitle className="text-sm flex items-center gap-2 text-emerald-800">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
-            <Briefcase className="w-3.5 h-3.5 text-white" />
-          </div>
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-white" /></div>
           {t("world.profit")}
         </CardTitle>
       </CardHeader>
@@ -517,25 +1081,18 @@ function ProfitCalculator() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.profit.cost")}</Label>
-            <Input type="number" placeholder="100" value={cost} onChange={(e) => setCost(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="100" value={cost} onChange={e=>setCost(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.profit.selling")}</Label>
-            <Input type="number" placeholder="150" value={selling} onChange={(e) => setSelling(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="150" value={selling} onChange={e=>setSelling(e.target.value)} className="bg-white" />
           </div>
         </div>
         {valid && (
-          <div className={`rounded-xl border p-3 space-y-2 ${profit >= 0 ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"}`}>
-            {[
-              { label: t("world.profit.pl"),     val: `${profit >= 0 ? "+" : ""}${profit.toFixed(2)}` },
-              { label: t("world.profit.margin"), val: `${margin.toFixed(1)}%` },
-              { label: t("world.profit.markup"), val: `${markup.toFixed(1)}%` },
-            ].map((row) => (
-              <div key={row.label} className="flex justify-between">
-                <span className="text-xs font-semibold text-slate-600">{row.label}</span>
-                <span className={`text-sm font-bold ${profit >= 0 ? "text-emerald-700" : "text-rose-700"}`}>{row.val}</span>
-              </div>
-            ))}
+          <div className={`rounded-xl border p-3 space-y-1 ${profit>=0?"bg-emerald-50 border-emerald-200":"bg-rose-50 border-rose-200"}`}>
+            <Row label={t("world.profit.pl")}     value={`${profit>=0?"+":""}${profit.toFixed(2)}`} />
+            <Row label={t("world.profit.margin")} value={`${margin.toFixed(1)}%`} />
+            <Row label={t("world.profit.markup")} value={`${markup.toFixed(1)}%`} bold />
           </div>
         )}
       </CardContent>
@@ -543,7 +1100,9 @@ function ProfitCalculator() {
   );
 }
 
-/* ── Compound Interest Calculator ────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════
+   COMPOUND INTEREST
+════════════════════════════════════════════════════════════════ */
 function CompoundInterestCalculator() {
   const t = useT();
   const [principal, setPrincipal] = useState("");
@@ -552,19 +1111,17 @@ function CompoundInterestCalculator() {
   const [freq, setFreq]           = useState("12");
 
   const n   = Number(freq);
-  const r   = Number(rate) / 100;
+  const r   = Number(rate)/100;
   const yrs = Number(years);
   const P   = Number(principal);
-  const A   = P > 0 && r > 0 && yrs > 0 ? P * Math.pow(1 + r / n, n * yrs) : 0;
-  const ci  = A - P;
+  const A   = P>0&&r>0&&yrs>0 ? P*Math.pow(1+r/n,n*yrs) : 0;
+  const ci  = A-P;
 
   return (
-    <Card className="border-blue-100 shadow-sm overflow-hidden">
+    <Card className="border-blue-100 shadow-sm">
       <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-100 pb-3">
         <CardTitle className="text-sm flex items-center gap-2 text-blue-800">
-          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
-            <Briefcase className="w-3.5 h-3.5 text-white" />
-          </div>
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-white" /></div>
           {t("world.ci")}
         </CardTitle>
       </CardHeader>
@@ -572,15 +1129,15 @@ function CompoundInterestCalculator() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.ci.principal")}</Label>
-            <Input type="number" placeholder="10000" value={principal} onChange={(e) => setPrincipal(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="10000" value={principal} onChange={e=>setPrincipal(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.ci.rate")}</Label>
-            <Input type="number" placeholder="8" value={rate} onChange={(e) => setRate(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="8" value={rate} onChange={e=>setRate(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.ci.years")}</Label>
-            <Input type="number" placeholder="5" value={years} onChange={(e) => setYears(e.target.value)} className="bg-white" />
+            <Input type="number" placeholder="5" value={years} onChange={e=>setYears(e.target.value)} className="bg-white" />
           </div>
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground font-semibold">{t("world.ci.compounding")}</Label>
@@ -595,19 +1152,12 @@ function CompoundInterestCalculator() {
             </Select>
           </div>
         </div>
-        {A > 0 && (
-          <div className="rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 p-3 space-y-2">
-            {[
-              { label: t("world.ci.principal"), val: `₹ ${P.toLocaleString()}` },
-              { label: t("world.ci.interest"),  val: `₹ ${ci.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`, color: "text-blue-700" },
-              { label: t("world.ci.maturity"),  val: `₹ ${A.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`, bold: true, color: "text-indigo-700" },
-            ].map((row) => (
-              <div key={row.label} className="flex justify-between">
-                <span className="text-xs font-semibold text-slate-600">{row.label}</span>
-                <span className={`text-sm ${row.bold ? "font-bold" : "font-medium"} ${row.color || "text-slate-700"}`}>{row.val}</span>
-              </div>
-            ))}
-          </div>
+        {A>0 && (
+          <ResultBox className="bg-blue-50 border border-blue-200 space-y-1">
+            <Row label={t("world.ci.principal")} value={`₹ ${P.toLocaleString()}`} />
+            <Row label={t("world.ci.interest")}  value={`₹ ${ci.toLocaleString("en-IN",{maximumFractionDigits:0})}`} color="text-blue-700" />
+            <Row label={t("world.ci.maturity")}  value={`₹ ${A.toLocaleString("en-IN",{maximumFractionDigits:0})}`} bold />
+          </ResultBox>
         )}
       </CardContent>
     </Card>
