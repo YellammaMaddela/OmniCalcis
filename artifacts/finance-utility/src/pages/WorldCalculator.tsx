@@ -46,11 +46,13 @@ export function WorldCalculator() {
       id: "health",
       icon: HeartPulse, color: "text-fuchsia-700", iconColor: "text-fuchsia-500",
       label: t("world.health"),
-      show: any("health","bmi","calorie","age","birthday",t("world.health")),
+      show: any("health","bmi","calorie","age","birthday","ideal","water",t("world.health")),
       items: [
         { show: any("bmi","health",t("world.health")),             el: <BMICalculator /> },
         { show: any("calorie","health",t("world.health")),         el: <CalorieCalculator /> },
         { show: any("age","birthday","born","health",t("world.health")), el: <AgeCalculator /> },
+        { show: any("ideal","weight","health",t("world.health")),  el: <IdealWeightCalculator /> },
+        { show: any("water","intake","hydration","health",t("world.health")), el: <WaterIntakeCalculator /> },
       ],
     },
     {
@@ -67,9 +69,13 @@ export function WorldCalculator() {
       id: "finance",
       icon: Briefcase, color: "text-amber-700", iconColor: "text-amber-500",
       label: t("world.business"),
-      show: any("finance","gst","profit","margin","compound","interest","emi","loan",t("world.business")),
+      show: any("finance","gst","profit","margin","compound","interest","emi","loan","tax","sip","invest","salary","ctc","savings","goal",t("world.business")),
       items: [
         { show: any("emi","loan","finance",t("world.business")),                    el: <EMICalculator /> },
+        { show: any("simple","interest","finance",t("world.business")),             el: <SimpleInterestCalculator /> },
+        { show: any("sip","invest","mutual","finance",t("world.business")),         el: <SIPCalculator /> },
+        { show: any("income","tax","salary","finance",t("world.business")),         el: <IncomeTaxCalculator /> },
+        { show: any("savings","goal","finance",t("world.business")),                el: <SavingsGoalCalculator /> },
         { show: any("gst","finance","tax",t("world.business")),                     el: <GSTCalculator /> },
         { show: any("profit","margin","finance",t("world.business")),               el: <ProfitCalculator /> },
         { show: any("compound","interest","finance",t("world.business")),           el: <CompoundInterestCalculator /> },
@@ -98,11 +104,13 @@ export function WorldCalculator() {
       id: "dailylife",
       icon: Clock, color: "text-violet-700", iconColor: "text-violet-500",
       label: "Daily Life",
-      show: any("daily","date","days","speed","distance","time","area","room","floor"),
+      show: any("daily","date","days","speed","distance","time","area","room","floor","fuel","petrol","electricity","bill","unit"),
       items: [
         { show: any("date","days","daily"),                              el: <DateDiffCalculator /> },
         { show: any("speed","distance","time","travel","daily"),         el: <SpeedCalculator /> },
         { show: any("area","room","floor","land","daily"),               el: <AreaCalculator /> },
+        { show: any("fuel","petrol","diesel","mileage","trip","daily"),  el: <FuelCostCalculator /> },
+        { show: any("electricity","bill","unit","power","daily"),        el: <ElectricityBillCalculator /> },
       ],
     },
   ];
@@ -1159,6 +1167,412 @@ function CompoundInterestCalculator() {
             <Row label={t("world.ci.maturity")}  value={`₹ ${A.toLocaleString("en-IN",{maximumFractionDigits:0})}`} bold />
           </ResultBox>
         )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   11. SIMPLE INTEREST CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function SimpleInterestCalculator() {
+  const [principal, setPrincipal] = useState("");
+  const [rate, setRate] = useState("");
+  const [years, setYears] = useState("");
+
+  const P = parseFloat(principal), r = parseFloat(rate), y = parseFloat(years);
+  const si = P && r && y ? (P * r * y) / 100 : 0;
+  const total = P + si;
+
+  return (
+    <Card className="border-amber-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-amber-50 to-yellow-50 border-b border-amber-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-amber-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-amber-500 to-yellow-500 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-white" /></div>
+          Simple Interest
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-3 gap-2">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Principal (₹)</Label>
+            <Input type="number" placeholder="10000" value={principal} onChange={e=>setPrincipal(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Rate (%/yr)</Label>
+            <Input type="number" placeholder="8" value={rate} onChange={e=>setRate(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Years</Label>
+            <Input type="number" placeholder="3" value={years} onChange={e=>setYears(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {si > 0 && (
+          <ResultBox className="bg-amber-50 border border-amber-200">
+            <Row label="Interest Earned" value={`₹ ${si.toLocaleString("en-IN",{maximumFractionDigits:2})}`} color="text-amber-700" />
+            <Row label="Total Amount"    value={`₹ ${total.toLocaleString("en-IN",{maximumFractionDigits:2})}`} bold />
+          </ResultBox>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   12. SIP CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function SIPCalculator() {
+  const [monthly, setMonthly] = useState("");
+  const [rate, setRate] = useState("");
+  const [years, setYears] = useState("");
+
+  const P = parseFloat(monthly), annual = parseFloat(rate), y = parseFloat(years);
+  const n = y * 12, i = annual / 1200;
+  const fv = P && i && n ? P * ((Math.pow(1+i,n)-1)/i) * (1+i) : 0;
+  const invested = P * n;
+  const gains = fv - invested;
+
+  return (
+    <Card className="border-emerald-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-emerald-50 to-green-50 border-b border-emerald-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-emerald-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-white" /></div>
+          SIP Calculator
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Monthly Investment (₹)</Label>
+            <Input type="number" placeholder="5000" value={monthly} onChange={e=>setMonthly(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Expected Return (% p.a.)</Label>
+            <Input type="number" placeholder="12" value={rate} onChange={e=>setRate(e.target.value)} className="bg-white" />
+          </div>
+          <div className="col-span-2 space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Time Period (years)</Label>
+            <Input type="number" placeholder="10" value={years} onChange={e=>setYears(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {fv > 0 && (
+          <ResultBox className="bg-emerald-50 border border-emerald-200 space-y-2">
+            <div className="rounded-lg bg-emerald-500 text-white text-center py-2 px-4 mb-2">
+              <p className="text-xs font-semibold opacity-80">Future Value</p>
+              <p className="text-2xl font-bold">₹ {fv.toLocaleString("en-IN",{maximumFractionDigits:0})}</p>
+            </div>
+            <Row label="Invested Amount" value={`₹ ${invested.toLocaleString("en-IN",{maximumFractionDigits:0})}`} />
+            <Row label="Est. Returns"    value={`₹ ${gains.toLocaleString("en-IN",{maximumFractionDigits:0})}`} bold color="text-emerald-700" />
+          </ResultBox>
+        )}
+        <p className="text-[11px] text-muted-foreground">Returns are estimates based on your assumed rate, not guaranteed.</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   13. INCOME TAX CALCULATOR (India — New Regime, approximate)
+════════════════════════════════════════════════════════════════ */
+function IncomeTaxCalculator() {
+  const [income, setIncome] = useState("");
+
+  const gross = parseFloat(income) || 0;
+  const taxable = Math.max(0, gross - 75000); // standard deduction (salaried)
+
+  const slabs = [
+    { upto: 300000, rate: 0 },
+    { upto: 700000, rate: 5 },
+    { upto: 1000000, rate: 10 },
+    { upto: 1200000, rate: 15 },
+    { upto: 1500000, rate: 20 },
+    { upto: Infinity, rate: 30 },
+  ];
+
+  let tax = 0, prev = 0;
+  for (const slab of slabs) {
+    if (taxable > prev) {
+      const amountInSlab = Math.min(taxable, slab.upto) - prev;
+      tax += (amountInSlab * slab.rate) / 100;
+      prev = slab.upto;
+    }
+  }
+  if (taxable <= 700000) tax = 0; // Section 87A rebate
+  const cess = tax * 0.04;
+  const totalTax = tax + cess;
+  const inHand = gross - totalTax;
+
+  return (
+    <Card className="border-blue-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-blue-50 to-cyan-50 border-b border-blue-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-blue-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-white" /></div>
+          Income Tax (India, New Regime)
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="space-y-1">
+          <Label className="text-xs text-muted-foreground font-semibold">Annual Income (₹)</Label>
+          <Input type="number" placeholder="800000" value={income} onChange={e=>setIncome(e.target.value)} className="bg-white" />
+        </div>
+        {gross > 0 && (
+          <ResultBox className="bg-blue-50 border border-blue-200">
+            <Row label="Taxable Income" value={`₹ ${taxable.toLocaleString("en-IN")}`} />
+            <Row label="Income Tax"     value={`₹ ${tax.toLocaleString("en-IN",{maximumFractionDigits:0})}`} />
+            <Row label="Health & Edu. Cess (4%)" value={`₹ ${cess.toLocaleString("en-IN",{maximumFractionDigits:0})}`} />
+            <Row label="Total Tax"      value={`₹ ${totalTax.toLocaleString("en-IN",{maximumFractionDigits:0})}`} bold color="text-rose-600" />
+            <div className="mt-2 rounded-lg bg-emerald-100 border border-emerald-200 text-center py-2">
+              <p className="text-xs text-emerald-600 font-semibold">Approx. In-Hand (yearly)</p>
+              <p className="text-xl font-bold text-emerald-700">₹ {inHand.toLocaleString("en-IN",{maximumFractionDigits:0})}</p>
+            </div>
+          </ResultBox>
+        )}
+        <p className="text-[11px] text-muted-foreground">Approximate estimate under the new tax regime. Actual tax may vary.</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   14. SAVINGS GOAL CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function SavingsGoalCalculator() {
+  const [goal, setGoal] = useState("");
+  const [current, setCurrent] = useState("");
+  const [months, setMonths] = useState("");
+
+  const g = parseFloat(goal), c = parseFloat(current) || 0, m = parseFloat(months);
+  const remaining = g - c;
+  const monthly = m > 0 ? remaining / m : 0;
+
+  return (
+    <Card className="border-violet-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-violet-50 to-purple-50 border-b border-violet-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-violet-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center"><Briefcase className="w-3.5 h-3.5 text-white" /></div>
+          Savings Goal
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Goal Amount (₹)</Label>
+            <Input type="number" placeholder="100000" value={goal} onChange={e=>setGoal(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Already Saved (₹)</Label>
+            <Input type="number" placeholder="10000" value={current} onChange={e=>setCurrent(e.target.value)} className="bg-white" />
+          </div>
+          <div className="col-span-2 space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Months to Reach Goal</Label>
+            <Input type="number" placeholder="12" value={months} onChange={e=>setMonths(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {g > 0 && m > 0 && (
+          <ResultBox className="bg-violet-50 border border-violet-200">
+            <Row label="Amount Remaining" value={`₹ ${remaining.toLocaleString("en-IN",{maximumFractionDigits:0})}`} />
+            <div className="mt-2 rounded-lg bg-violet-500 text-white text-center py-2">
+              <p className="text-xs font-semibold opacity-80">Save Every Month</p>
+              <p className="text-xl font-bold">₹ {monthly.toLocaleString("en-IN",{maximumFractionDigits:0})}</p>
+            </div>
+          </ResultBox>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   15. IDEAL WEIGHT CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function IdealWeightCalculator() {
+  const [height, setHeight] = useState("");
+  const [gender, setGender] = useState("male");
+
+  const cm = parseFloat(height);
+  const inches = cm / 2.54;
+  const overFive = Math.max(0, inches - 60);
+  const ideal = cm > 0 ? (gender === "male" ? 50 + 2.3 * overFive : 45.5 + 2.3 * overFive) : 0;
+
+  return (
+    <Card className="border-fuchsia-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-fuchsia-50 to-pink-50 border-b border-fuchsia-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-fuchsia-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-fuchsia-500 to-pink-500 flex items-center justify-center"><HeartPulse className="w-3.5 h-3.5 text-white" /></div>
+          Ideal Weight
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Height (cm)</Label>
+            <Input type="number" placeholder="170" value={height} onChange={e=>setHeight(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Gender</Label>
+            <Select value={gender} onValueChange={setGender}>
+              <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="male">Male</SelectItem>
+                <SelectItem value="female">Female</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        {ideal > 0 && (
+          <div className="rounded-xl bg-fuchsia-50 border border-fuchsia-200 p-3 text-center">
+            <p className="text-xs text-fuchsia-500 font-semibold">Ideal Body Weight</p>
+            <p className="text-2xl font-bold text-fuchsia-700 font-serif">{ideal.toFixed(1)} kg</p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   16. WATER INTAKE CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function WaterIntakeCalculator() {
+  const [weight, setWeight] = useState("");
+  const [activity, setActivity] = useState("1");
+
+  const w = parseFloat(weight);
+  const liters = w > 0 ? (w * 0.033) * parseFloat(activity) : 0;
+  const glasses = Math.round(liters / 0.25);
+
+  return (
+    <Card className="border-cyan-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-cyan-50 to-sky-50 border-b border-cyan-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-cyan-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-cyan-500 to-sky-500 flex items-center justify-center"><HeartPulse className="w-3.5 h-3.5 text-white" /></div>
+          Water Intake
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Body Weight (kg)</Label>
+            <Input type="number" placeholder="65" value={weight} onChange={e=>setWeight(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Activity Level</Label>
+            <Select value={activity} onValueChange={setActivity}>
+              <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">Normal</SelectItem>
+                <SelectItem value="1.2">Active</SelectItem>
+                <SelectItem value="1.4">Very Active</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        {liters > 0 && (
+          <div className="rounded-xl bg-cyan-50 border border-cyan-200 p-3 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-cyan-500 font-semibold">Drink Daily</p>
+              <p className="text-2xl font-bold text-cyan-700 font-serif">{liters.toFixed(1)} L</p>
+            </div>
+            <div className="text-right">
+              <p className="text-xs text-cyan-500 font-semibold">≈ Glasses (250ml)</p>
+              <p className="text-2xl font-bold text-cyan-700 font-serif">{glasses}</p>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   17. FUEL COST CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function FuelCostCalculator() {
+  const [distance, setDistance] = useState("");
+  const [mileage, setMileage] = useState("");
+  const [price, setPrice] = useState("");
+
+  const d = parseFloat(distance), m = parseFloat(mileage), p = parseFloat(price);
+  const fuelNeeded = d && m ? d / m : 0;
+  const cost = fuelNeeded * p;
+
+  return (
+    <Card className="border-orange-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50 border-b border-orange-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-orange-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center"><Clock className="w-3.5 h-3.5 text-white" /></div>
+          Fuel Cost for a Trip
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-3 gap-2">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Distance (km)</Label>
+            <Input type="number" placeholder="100" value={distance} onChange={e=>setDistance(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Mileage (km/l)</Label>
+            <Input type="number" placeholder="15" value={mileage} onChange={e=>setMileage(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Fuel Price (₹/l)</Label>
+            <Input type="number" placeholder="100" value={price} onChange={e=>setPrice(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {cost > 0 && (
+          <ResultBox className="bg-orange-50 border border-orange-200">
+            <Row label="Fuel Needed" value={`${fuelNeeded.toFixed(2)} L`} />
+            <Row label="Trip Cost"   value={`₹ ${cost.toLocaleString("en-IN",{maximumFractionDigits:2})}`} bold color="text-orange-700" />
+          </ResultBox>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   18. ELECTRICITY BILL CALCULATOR
+════════════════════════════════════════════════════════════════ */
+function ElectricityBillCalculator() {
+  const [units, setUnits] = useState("");
+  const [rate, setRate] = useState("");
+  const [fixed, setFixed] = useState("");
+
+  const u = parseFloat(units), r = parseFloat(rate), f = parseFloat(fixed) || 0;
+  const energyCharge = u * r;
+  const total = energyCharge + f;
+
+  return (
+    <Card className="border-yellow-100 shadow-sm">
+      <CardHeader className="bg-gradient-to-r from-yellow-50 to-amber-50 border-b border-yellow-100 pb-3">
+        <CardTitle className="text-sm flex items-center gap-2 text-yellow-800">
+          <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-yellow-500 to-amber-500 flex items-center justify-center"><span className="text-white font-bold text-xs">⚡</span></div>
+          Electricity Bill Estimate
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 space-y-3">
+        <div className="grid grid-cols-3 gap-2">
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Units (kWh)</Label>
+            <Input type="number" placeholder="200" value={units} onChange={e=>setUnits(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Rate (₹/unit)</Label>
+            <Input type="number" placeholder="7" value={rate} onChange={e=>setRate(e.target.value)} className="bg-white" />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground font-semibold">Fixed Charge (₹)</Label>
+            <Input type="number" placeholder="50" value={fixed} onChange={e=>setFixed(e.target.value)} className="bg-white" />
+          </div>
+        </div>
+        {total > 0 && (
+          <ResultBox className="bg-yellow-50 border border-yellow-200">
+            <Row label="Energy Charges"  value={`₹ ${energyCharge.toLocaleString("en-IN",{maximumFractionDigits:2})}`} />
+            <Row label="Fixed Charges"   value={`₹ ${f.toLocaleString("en-IN")}`} />
+            <Row label="Estimated Bill"  value={`₹ ${total.toLocaleString("en-IN",{maximumFractionDigits:2})}`} bold color="text-amber-700" />
+          </ResultBox>
+        )}
+        <p className="text-[11px] text-muted-foreground">Approximate — actual bill may include slabs and taxes.</p>
       </CardContent>
     </Card>
   );
