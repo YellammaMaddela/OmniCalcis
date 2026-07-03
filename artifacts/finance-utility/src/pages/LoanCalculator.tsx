@@ -60,7 +60,7 @@ function generateCertificate(loan: any, currencyCode: string, currencySymbol: st
 export function LoanCalculator() {
   const { currencySymbol, currencyCode } = useAppContext();
   const t = useT();
-  const [loans, setLoans] = useLocalStorage("finapp_loans", []);
+  const [loans, setLoans] = useLocalStorage<any[]>("finapp_loans", []);
   const [showSettled, setShowSettled] = useState(false);
 
   const [form, setForm] = useState({

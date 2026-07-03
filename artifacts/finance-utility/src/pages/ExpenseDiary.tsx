@@ -53,7 +53,7 @@ function downloadCSV(data: string, filename: string) {
 export function ExpenseDiary() {
   const { currencySymbol, currencyCode } = useAppContext();
   const t = useT();
-  const [transactions, setTransactions] = useLocalStorage("finapp_transactions", []);
+  const [transactions, setTransactions] = useLocalStorage<any[]>("finapp_transactions", []);
 
   const now = new Date();
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth());
