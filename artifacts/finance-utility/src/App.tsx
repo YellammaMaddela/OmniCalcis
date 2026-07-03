@@ -38,7 +38,7 @@ function AppInner() {
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       {/* Header */}
       <header className="gradient-primary shadow-md">
-        <div className="max-w-3xl mx-auto px-4 py-3.5 flex items-center gap-3">
+        <div className="max-w-3xl lg:max-w-5xl mx-auto px-4 py-3.5 flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-white/25 flex items-center justify-center shadow-inner shrink-0">
             <span className="text-white font-black text-lg leading-none">O</span>
           </div>
@@ -50,13 +50,13 @@ function AppInner() {
       </header>
 
       {/* Ad banner — slim, below header */}
-      <div className="max-w-3xl mx-auto w-full px-4 pt-4">
+      <div className="max-w-3xl lg:max-w-5xl mx-auto w-full px-4 pt-4">
         <AdBannerSlim />
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
         {/* Tab Navigation — prominent, always visible labels */}
-        <div className="max-w-3xl mx-auto w-full px-4 pt-4">
+        <div className="max-w-3xl lg:max-w-5xl mx-auto w-full px-4 pt-4">
           <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-1.5 flex gap-1 overflow-x-auto">
             {TAB_VALUES.map((tab) => {
               const Icon = tab.icon;
@@ -83,7 +83,7 @@ function AppInner() {
         </div>
 
         {/* Page Content */}
-        <div className="flex-1 max-w-3xl mx-auto w-full px-4 py-5">
+        <div className="flex-1 max-w-3xl lg:max-w-5xl mx-auto w-full px-4 py-5">
           <TabsContent value="dashboard" className="mt-0 outline-none"><Dashboard onNavigate={setActiveTab} /></TabsContent>
           <TabsContent value="salary"    className="mt-0 outline-none"><SalaryCycle /></TabsContent>
           <TabsContent value="expense"   className="mt-0 outline-none"><ExpenseDiary /></TabsContent>
@@ -93,7 +93,7 @@ function AppInner() {
         </div>
 
         {/* Bottom ad */}
-        <div className="max-w-3xl mx-auto w-full px-4 pb-4">
+        <div className="max-w-3xl lg:max-w-5xl mx-auto w-full px-4 pb-4">
           <AdBannerSlim />
         </div>
       </Tabs>

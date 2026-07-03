@@ -17,7 +17,7 @@ export function Footer() {
 
   return (
     <>
-      <footer className="max-w-3xl mx-auto w-full px-4 pb-4">
+      <footer className="max-w-3xl lg:max-w-5xl mx-auto w-full px-4 pb-4">
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             {LINKS.map((link) => (

@@ -152,7 +152,7 @@ export function Dashboard({ onNavigate }: Props) {
       {/* This month's stats — simple 4-box grid */}
       <div>
         <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 px-1">This Month</p>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {STAT_CARDS.map((card) => {
             const Icon = card.icon;
             return (
@@ -173,7 +173,7 @@ export function Dashboard({ onNavigate }: Props) {
       {/* Quick actions — big tap targets */}
       <div>
         <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3 px-1">What do you want to do?</p>
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 sm:space-y-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
           {QUICK_ACTIONS.map((action) => (
             <button
               key={action.tab}

@@ -130,7 +130,7 @@ export function WorldCalculator() {
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6 items-start">
+      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 items-start">
         {SECTIONS.map((section) => {
           const visibleItems = section.items.filter(i => i.show);
           if (!section.show || visibleItems.length === 0) return null;
