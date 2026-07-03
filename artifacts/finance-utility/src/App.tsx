@@ -9,6 +9,7 @@ import { LoanCalculator } from "./pages/LoanCalculator";
 import { WorldCalculator } from "./pages/WorldCalculator";
 import { LayoutDashboard, Wallet, BookOpen, TrendingUp, Banknote, Calculator, Megaphone } from "lucide-react";
 import { useT } from "./hooks/useT";
+import { Footer } from "./components/Footer";
 
 const TAB_VALUES = [
   { value: "dashboard", key: "tab.dashboard" as const, icon: LayoutDashboard, color: "from-violet-500 to-purple-600", activeColor: "bg-violet-500" },
@@ -92,10 +93,12 @@ function AppInner() {
         </div>
 
         {/* Bottom ad */}
-        <div className="max-w-3xl mx-auto w-full px-4 pb-6">
+        <div className="max-w-3xl mx-auto w-full px-4 pb-4">
           <AdBannerSlim />
         </div>
       </Tabs>
+
+      <Footer />
     </div>
   );
 }
